@@ -3,8 +3,8 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import {
   CalendarCheck2,
   ShieldCheck,
-  Sparkles,
   Ticket,
+  TicketCheck,
 } from 'lucide-react';
 import { StatusAlert } from '@/components/StatusAlert';
 import { Badge } from '@/components/ui/badge';
@@ -107,17 +107,17 @@ export function AuthPage() {
   return (
     <div className="mx-auto flex min-h-[calc(100vh-4rem)] max-w-6xl items-center justify-center px-4 py-10 sm:px-6">
       <div className="grid w-full overflow-hidden rounded-3xl border border-[#E6DFD5] bg-white shadow-lg lg:grid-cols-[1.08fr_1fr]">
-        {/* Editorial Left Brand Showcase — Deep Atlantic Teal + Warm Coral/Amber */}
+        {/* Editorial Left Brand Showcase — Deep Atlantic Teal + Warm Terracotta & Alabaster */}
         <section className="stage-dot-pattern relative flex flex-col justify-between gap-8 bg-[#0E423D] p-8 text-white sm:p-10">
           <div className="space-y-5">
-            <Badge className="gap-1.5 border border-[#F59E0B]/40 bg-[#F59E0B]/15 px-3 py-1 text-[#FCD37D] hover:bg-[#F59E0B]/20">
-              <Sparkles className="h-3.5 w-3.5" />
+            <Badge className="gap-1.5 border border-[#FF8C6B]/40 bg-[#E0522E]/25 px-3 py-1 text-[#FFD1C4] hover:bg-[#E0522E]/30">
+              <TicketCheck className="h-3.5 w-3.5 text-[#FF8C6B]" />
               StagePass Box Office
             </Badge>
 
             <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
               Your front-row pass to{' '}
-              <span className="text-[#FF8C6B]">unforgettable</span> live
+              <span className="text-[#FF9E85]">unforgettable</span> live
               experiences.
             </h1>
 
@@ -135,7 +135,7 @@ export function AuthPage() {
                 </p>
               </div>
               <div className="rounded-2xl border border-white/15 bg-white/8 p-3.5">
-                <CalendarCheck2 className="h-5 w-5 text-[#FCD37D]" />
+                <CalendarCheck2 className="h-5 w-5 text-[#EBF4F2]" />
                 <p className="mt-2 text-sm font-semibold">Easy Cancellations</p>
                 <p className="mt-0.5 text-xs text-[#B6D5D1]">
                   Cancel anytime before the event starts.
@@ -145,7 +145,7 @@ export function AuthPage() {
           </div>
 
           <div className="rounded-2xl border border-white/20 bg-[#0A312D]/85 p-4">
-            <div className="flex items-center gap-2 text-xs font-semibold tracking-wide text-[#FCD37D] uppercase">
+            <div className="flex items-center gap-2 text-xs font-semibold tracking-wide text-[#FF9E85] uppercase">
               <ShieldCheck className="h-4 w-4" />
               Protected Ticket Box Office
             </div>

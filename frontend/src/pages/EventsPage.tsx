@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, CalendarDays, Flame, Lock, Ticket } from 'lucide-react';
+import { ArrowRight, CalendarDays, Lock, Ticket, TicketCheck } from 'lucide-react';
 import { BookTicketsDialog } from '@/components/BookTicketsDialog';
 import { EventCard } from '@/components/EventCard';
 import { EventFilters } from '@/components/EventFilters';
@@ -69,28 +69,28 @@ export function EventsPage() {
       try {
         const hasQuery = Boolean(
           activeFilters.name?.trim() ||
-            activeFilters.venue?.trim() ||
-            activeFilters.city?.trim() ||
-            activeFilters.state?.trim() ||
-            activeFilters.country?.trim() ||
-            (activeFilters.category && activeFilters.category !== 'all') ||
-            activeFilters.startDate ||
-            activeFilters.endDate ||
-            activeFilters.minPrice ||
-            activeFilters.maxPrice,
+          activeFilters.venue?.trim() ||
+          activeFilters.city?.trim() ||
+          activeFilters.state?.trim() ||
+          activeFilters.country?.trim() ||
+          (activeFilters.category && activeFilters.category !== 'all') ||
+          activeFilters.startDate ||
+          activeFilters.endDate ||
+          activeFilters.minPrice ||
+          activeFilters.maxPrice,
         );
 
         const result = hasQuery
           ? await bookingService.searchEventsPaginated(
-              activeFilters,
-              targetPage,
-              EVENTS_PER_PAGE,
-            )
+            activeFilters,
+            targetPage,
+            EVENTS_PER_PAGE,
+          )
           : await bookingService.getEventsPaginated({
-              includePast: false,
-              page: targetPage,
-              limit: EVENTS_PER_PAGE,
-            });
+            includePast: false,
+            page: targetPage,
+            limit: EVENTS_PER_PAGE,
+          });
 
         setEvents(result.items);
         setPagination(result.pagination);
@@ -163,17 +163,17 @@ export function EventsPage() {
       {/* Architectural Deep Atlantic Teal Hero Banner */}
       <section className="stage-dot-pattern relative overflow-hidden rounded-3xl bg-[#0E423D] p-6 text-white shadow-md sm:p-9">
         <div className="pointer-events-none absolute -top-20 -right-16 h-64 w-64 rounded-full bg-[#E0522E]/25 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-20 left-1/3 h-56 w-56 rounded-full bg-[#F59E0B]/20 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-20 left-1/3 h-56 w-56 rounded-full bg-[#0E5A53]/40 blur-3xl" />
 
         <div className="relative flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
           <div className="min-w-0 space-y-3">
             <Badge className="gap-1.5 border border-[#FF8C6B]/40 bg-[#E0522E]/25 px-3 py-1 text-[#FFD1C4] hover:bg-[#E0522E]/30">
-              <Flame className="h-3.5 w-3.5 text-[#FF8C6B]" />
+              <TicketCheck className="h-3.5 w-3.5 text-[#FF8C6B]" />
               Live Box Office &middot; Upcoming Schedule
             </Badge>
             <h1 className="max-w-2xl text-2xl font-extrabold tracking-tight sm:text-4xl">
               Front-row access to{' '}
-              <span className="text-[#FCD37D]">live concerts, sports,</span>{' '}
+              <span className="text-[#FF9E85]">live concerts, sports,</span>{' '}
               conferences & theatre.
             </h1>
             <p className="max-w-xl text-sm leading-relaxed text-[#C4DFDC]">
@@ -192,7 +192,7 @@ export function EventsPage() {
               </div>
               <div className="rounded-2xl border border-white/15 bg-white/10 px-4 py-3 backdrop-blur-xs">
                 <p className="text-xs text-[#B6D5D1]">Seats (Page)</p>
-                <p className="mt-0.5 text-2xl font-extrabold text-[#FCD37D]">
+                <p className="mt-0.5 text-2xl font-extrabold text-[#EBF4F2]">
                   {totalSeatsOnPage}
                 </p>
               </div>
@@ -209,6 +209,7 @@ export function EventsPage() {
         <div className="relative mt-6 flex flex-wrap items-center gap-3 border-t border-white/15 pt-5">
           {isAuthenticated ? (
             <Button
+              nativeButton={false}
               render={<Link to="/bookings" />}
               className="rounded-full bg-[#E0522E] px-5 text-white hover:bg-[#C94422]"
             >
@@ -218,6 +219,7 @@ export function EventsPage() {
             </Button>
           ) : (
             <Button
+              nativeButton={false}
               render={<Link to="/auth" />}
               className="rounded-full bg-[#E0522E] px-5 text-white hover:bg-[#C94422]"
             >
@@ -252,6 +254,7 @@ export function EventsPage() {
             create a free member account to explore live shows and book seats.
           </p>
           <Button
+            nativeButton={false}
             render={<Link to="/auth" />}
             className="mt-5 rounded-full bg-[#E0522E] px-6 text-white hover:bg-[#C94422]"
           >

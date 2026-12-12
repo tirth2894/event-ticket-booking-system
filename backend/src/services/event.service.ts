@@ -1,5 +1,6 @@
 import { FilterQuery } from 'mongoose';
 import { AppError } from '../middlewares/errorHandler';
+import { Booking } from '../models/Booking';
 import { Event, IEvent } from '../models/Event';
 import {
   CreateEventInput,
@@ -187,13 +188,139 @@ export async function updateEvent(eventId: string, input: UpdateEventInput) {
 }
 
 /**
- * Deletes an event by ID.
+ * Deletes an event by ID, rejecting deletion if active confirmed bookings exist.
  */
 export async function deleteEvent(eventId: string): Promise<void> {
-  const deleted = await Event.findByIdAndDelete(eventId);
-  if (!deleted) {
+  const event = await Event.findById(eventId);
+  if (!event) {
     throw new AppError('Event not found', 404);
   }
+
+  const hasConfirmedBookings = await Booking.exists({
+    event: eventId,
+    status: 'confirmed',
+  });
+  if (hasConfirmedBookings) {
+    throw new AppError(
+      'Cannot delete an event with active confirmed bookings',
+      409,
+    );
+  }
+
+  await Event.findByIdAndDelete(eventId);
+}
+
+/**
+ * Returns aggregate sales and inventory statistics for administrators.
+ */
+export async function getAdminEventStats() {
+  const now = new Date();
+  const [salesRows, events] = await Promise.all([
+    Booking.aggregate<{
+      _id: unknown;
+      ticketsSold: number;
+      bookingsCount: number;
+      totalRevenue: number;
+    }>([
+      { $match: { status: 'confirmed' } },
+      {
+        $group: {
+          _id: '$event',
+          ticketsSold: { $sum: '$tickets' },
+          bookingsCount: { $sum: 1 },
+          totalRevenue: { $sum: '$totalPrice' },
+        },
+      },
+    ]),
+    Event.find().select('dateTime seatsAvailable').lean(),
+  ]);
+
+  const perEvent: Record<
+    string,
+    { ticketsSold: number; bookingsCount: number; totalRevenue: number }
+  > = {};
+
+  let totalTicketsSold = 0;
+  let totalRevenue = 0;
+
+  for (const row of salesRows) {
+    if (!row._id) continue;
+    const id = String(row._id);
+    const roundedRevenue = Number(row.totalRevenue.toFixed(2));
+    perEvent[id] = {
+      ticketsSold: row.ticketsSold,
+      bookingsCount: row.bookingsCount,
+      totalRevenue: roundedRevenue,
+    };
+    totalTicketsSold += row.ticketsSold;
+    totalRevenue += roundedRevenue;
+  }
+
+  let upcomingEvents = 0;
+  let openSeats = 0;
+  let soldOutUpcoming = 0;
+
+  for (const evt of events) {
+    if (new Date(evt.dateTime) > now) {
+      upcomingEvents += 1;
+      openSeats += evt.seatsAvailable;
+      if (evt.seatsAvailable === 0) {
+        soldOutUpcoming += 1;
+      }
+    }
+  }
+
+  return {
+    totals: {
+      totalEvents: events.length,
+      upcomingEvents,
+      openSeats,
+      soldOutUpcoming,
+      totalTicketsSold,
+      totalRevenue: Number(totalRevenue.toFixed(2)),
+    },
+    perEvent,
+  };
+}
+
+/**
+ * Lists bookings and sales summary for a specific event (Admin).
+ */
+export async function getEventBookingsForAdmin(eventId: string) {
+  const event = await Event.findById(eventId);
+  if (!event) {
+    throw new AppError('Event not found', 404);
+  }
+
+  const bookings = await Booking.find({ event: eventId })
+    .populate('user', 'name email')
+    .sort({ bookedAt: -1 });
+
+  let ticketsSold = 0;
+  let totalRevenue = 0;
+  let confirmedBookingsCount = 0;
+  let cancelledBookingsCount = 0;
+
+  for (const b of bookings) {
+    if (b.status === 'confirmed') {
+      confirmedBookingsCount += 1;
+      ticketsSold += b.tickets;
+      totalRevenue += b.totalPrice;
+    } else {
+      cancelledBookingsCount += 1;
+    }
+  }
+
+  return {
+    event: event.toJSON(),
+    summary: {
+      ticketsSold,
+      confirmedBookingsCount,
+      cancelledBookingsCount,
+      totalRevenue: Number(totalRevenue.toFixed(2)),
+    },
+    bookings: bookings.map((b) => b.toJSON()),
+  };
 }
 
 /**

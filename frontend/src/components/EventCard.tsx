@@ -101,7 +101,7 @@ export function EventCard({ event, onBook }: EventCardProps) {
           </div>
 
           <div className="flex items-center gap-2.5">
-            <CalendarClock className="h-4 w-4 shrink-0 text-[#D98218]" />
+            <CalendarClock className="h-4 w-4 shrink-0 text-[#E0522E]" />
             <span>{formatEventDateTime(event.dateTime)}</span>
           </div>
 
@@ -118,12 +118,12 @@ export function EventCard({ event, onBook }: EventCardProps) {
               ) : lowAvailability ? (
                 <Badge
                   variant="outline"
-                  className="border-[#F5B041] bg-[#FEF5E6] font-semibold text-[#A15C07]"
+                  className="border-[#F7C5B7] bg-[#FFF0EB] font-semibold text-[#B83B1D]"
                 >
                   Only {event.seatsAvailable} left
                 </Badge>
               ) : (
-                <span className="text-xs font-semibold text-[#156936]">
+                <span className="text-xs font-semibold text-[#0E5A53]">
                   {event.seatsAvailable} seats left
                 </span>
               )}

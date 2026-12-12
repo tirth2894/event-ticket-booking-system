@@ -4,6 +4,8 @@ import {
   handleAddSeats,
   handleCreateEvent,
   handleDeleteEvent,
+  handleGetAdminStats,
+  handleGetEventBookings,
   handleGetUpcomingEvents,
   handleSearchEvents,
   handleUpdateEvent,
@@ -32,6 +34,13 @@ router.get(
   '/search',
   validateQuery(searchEventsQuerySchema),
   handleSearchEvents,
+);
+router.get('/stats', authorize('admin'), handleGetAdminStats);
+router.get(
+  '/:id/bookings',
+  authorize('admin'),
+  validateObjectId('id'),
+  handleGetEventBookings,
 );
 
 router.post(

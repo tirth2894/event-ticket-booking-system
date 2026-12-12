@@ -5,6 +5,8 @@ import {
   addSeatsToEvent,
   createEvent,
   deleteEvent,
+  getAdminEventStats,
+  getEventBookingsForAdmin,
   getUpcomingEvents,
   searchEvents,
   updateEvent,
@@ -82,6 +84,26 @@ export const handleAddSeats = asyncHandler(
     res.status(200).json({
       success: true,
       data: event,
+    });
+  },
+);
+
+export const handleGetAdminStats = asyncHandler(
+  async (_req: Request, res: Response) => {
+    const stats = await getAdminEventStats();
+    res.status(200).json({
+      success: true,
+      data: stats,
+    });
+  },
+);
+
+export const handleGetEventBookings = asyncHandler(
+  async (req: Request, res: Response) => {
+    const result = await getEventBookingsForAdmin(getRequiredParam(req, 'id'));
+    res.status(200).json({
+      success: true,
+      data: result,
     });
   },
 );

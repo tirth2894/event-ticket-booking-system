@@ -325,6 +325,49 @@ describe('Bookings API (/api/events/:id/book & /api/bookings)', () => {
       expect(page2.status).toBe(200);
       expect(page2.body.data).toHaveLength(1);
     });
+
+    it('filters user bookings by status and returns accurate summary counts', async () => {
+      const { adminToken, aliceToken } = await setupActors();
+      const { event } = await createEventAsAdmin(app, adminToken, {
+        eventCode: 'STAT-BKG',
+        ticketPrice: 50,
+        seatsAvailable: 20,
+      });
+      const eventId = getEntityId(event!);
+
+      await request(app)
+        .post(`/api/events/${eventId}/book`)
+        .set('Authorization', `Bearer ${aliceToken}`)
+        .send({ tickets: 2 });
+
+      const cancelTarget = await request(app)
+        .post(`/api/events/${eventId}/book`)
+        .set('Authorization', `Bearer ${aliceToken}`)
+        .send({ tickets: 1 });
+      await request(app)
+        .post(`/api/bookings/${getEntityId(cancelTarget.body.data)}/cancel`)
+        .set('Authorization', `Bearer ${aliceToken}`);
+
+      const confirmedRes = await request(app)
+        .get('/api/bookings/me?status=confirmed')
+        .set('Authorization', `Bearer ${aliceToken}`);
+      expect(confirmedRes.status).toBe(200);
+      expect(confirmedRes.body.data).toHaveLength(1);
+      expect(confirmedRes.body.data[0].status).toBe('confirmed');
+      expect(confirmedRes.body.summary).toEqual({
+        total: 2,
+        confirmed: 1,
+        cancelled: 1,
+        totalConfirmedSpend: 100,
+      });
+
+      const cancelledRes = await request(app)
+        .get('/api/bookings/me?status=cancelled')
+        .set('Authorization', `Bearer ${aliceToken}`);
+      expect(cancelledRes.status).toBe(200);
+      expect(cancelledRes.body.data).toHaveLength(1);
+      expect(cancelledRes.body.data[0].status).toBe('cancelled');
+    });
   });
 
   describe('POST /api/bookings/:id/cancel', () => {

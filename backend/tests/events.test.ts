@@ -501,6 +501,107 @@ describe('Events API (/api/events)', () => {
       expect(response.status).toBe(404);
       expect(response.body.success).toBe(false);
     });
+
+    it('rejects deleting an event that has active confirmed bookings and allows deletion after cancellation', async () => {
+      const { adminToken, userToken } = await setupAdminAndUser();
+      const { event } = await createEventAsAdmin(app, adminToken, {
+        eventCode: 'DEL-GUARD',
+        seatsAvailable: 20,
+      });
+      const eventId = getEntityId(event!);
+
+      const bookRes = await request(app)
+        .post(`/api/events/${eventId}/book`)
+        .set('Authorization', `Bearer ${userToken}`)
+        .send({ tickets: 2 });
+      const bookingId = getEntityId(bookRes.body.data);
+
+      const blockedDeleteRes = await request(app)
+        .delete(`/api/events/${eventId}`)
+        .set('Authorization', `Bearer ${adminToken}`);
+      expect(blockedDeleteRes.status).toBe(409);
+      expect(blockedDeleteRes.body.success).toBe(false);
+
+      await request(app)
+        .post(`/api/bookings/${bookingId}/cancel`)
+        .set('Authorization', `Bearer ${userToken}`);
+
+      const allowedDeleteRes = await request(app)
+        .delete(`/api/events/${eventId}`)
+        .set('Authorization', `Bearer ${adminToken}`);
+      expect(allowedDeleteRes.status).toBe(200);
+      expect(allowedDeleteRes.body.success).toBe(true);
+    });
+  });
+
+  describe('GET /api/events/stats & GET /api/events/:id/bookings (Admin)', () => {
+    it('forbids non-admin users from accessing admin sales analytics', async () => {
+      const { adminToken, userToken } = await setupAdminAndUser();
+      const { event } = await createEventAsAdmin(app, adminToken, {
+        eventCode: 'STAT-AUTH',
+      });
+      const eventId = getEntityId(event!);
+
+      const statsRes = await request(app)
+        .get('/api/events/stats')
+        .set('Authorization', `Bearer ${userToken}`);
+      expect(statsRes.status).toBe(403);
+
+      const eventBookingsRes = await request(app)
+        .get(`/api/events/${eventId}/bookings`)
+        .set('Authorization', `Bearer ${userToken}`);
+      expect(eventBookingsRes.status).toBe(403);
+    });
+
+    it('aggregates revenue and per-event sales excluding cancelled bookings', async () => {
+      const { adminToken, userToken } = await setupAdminAndUser();
+      const { event } = await createEventAsAdmin(app, adminToken, {
+        eventCode: 'STAT-01',
+        ticketPrice: 80,
+        seatsAvailable: 50,
+      });
+      const eventId = getEntityId(event!);
+
+      await request(app)
+        .post(`/api/events/${eventId}/book`)
+        .set('Authorization', `Bearer ${userToken}`)
+        .send({ tickets: 3 });
+
+      const toCancel = await request(app)
+        .post(`/api/events/${eventId}/book`)
+        .set('Authorization', `Bearer ${userToken}`)
+        .send({ tickets: 2 });
+
+      await request(app)
+        .post(`/api/bookings/${getEntityId(toCancel.body.data)}/cancel`)
+        .set('Authorization', `Bearer ${userToken}`);
+
+      const statsRes = await request(app)
+        .get('/api/events/stats')
+        .set('Authorization', `Bearer ${adminToken}`);
+
+      expect(statsRes.status).toBe(200);
+      expect(statsRes.body.data.totals.totalTicketsSold).toBe(3);
+      expect(statsRes.body.data.totals.totalRevenue).toBe(240);
+      expect(statsRes.body.data.perEvent[eventId]).toEqual({
+        ticketsSold: 3,
+        bookingsCount: 1,
+        totalRevenue: 240,
+      });
+
+      const eventBookingsRes = await request(app)
+        .get(`/api/events/${eventId}/bookings`)
+        .set('Authorization', `Bearer ${adminToken}`);
+
+      expect(eventBookingsRes.status).toBe(200);
+      expect(eventBookingsRes.body.data.summary).toEqual({
+        ticketsSold: 3,
+        confirmedBookingsCount: 1,
+        cancelledBookingsCount: 1,
+        totalRevenue: 240,
+      });
+      expect(eventBookingsRes.body.data.bookings).toHaveLength(2);
+    });
   });
 
   describe('POST /api/events/:id/add-seats (Admin)', () => {

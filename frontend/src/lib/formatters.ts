@@ -53,27 +53,27 @@ export const CATEGORY_LABELS: Record<EventCategory, string> = {
   theatre: 'Theatre',
 };
 
+// Strictly unified to the 3 project colors:
+// 1) Warm Alabaster / Ink (#FAF8F5 / #F4F0E8 / #122625)
+// 2) Atlantic Teal (#0E5A53 / #0E423D / #EBF4F2)
+// 3) Terracotta Coral (#E0522E / #B83B1D / #FFF0EB)
 export const CATEGORY_STYLES: Record<EventCategory, string> = {
-  concert:
-    'bg-[#FFF0EB] text-[#B83B1D] border-[#F7C5B7] dark:bg-[#3A1912] dark:text-[#FF9E85] dark:border-[#6E2D1E]',
-  conference:
-    'bg-[#E6F5F6] text-[#0B5D63] border-[#B2E0E3] dark:bg-[#0E2E30] dark:text-[#6EE0E6] dark:border-[#1D5B60]',
-  sports:
-    'bg-[#E8F7EE] text-[#156936] border-[#B4E4C6] dark:bg-[#102E1C] dark:text-[#6EE7A0] dark:border-[#1D5C37]',
-  theatre:
-    'bg-[#FEF5E6] text-[#9A5B06] border-[#F6D69B] dark:bg-[#332208] dark:text-[#FCD37D] dark:border-[#6B4710]',
+  concert: 'bg-[#FFF0EB] text-[#B83B1D] border-[#F7C5B7]',
+  conference: 'bg-[#EBF4F2] text-[#0E5A53] border-[#B2D8D3]',
+  sports: 'bg-[#0E423D] text-white border-[#0E423D]',
+  theatre: 'bg-[#F4F0E8] text-[#122625] border-[#D6CEC2]',
 };
 
 export const CATEGORY_BAR_COLORS: Record<EventCategory, string> = {
   concert: 'bg-[#E0522E]',
-  conference: 'bg-[#0D7377]',
-  sports: 'bg-[#15803D]',
-  theatre: 'bg-[#D98218]',
+  conference: 'bg-[#0E5A53]',
+  sports: 'bg-[#0E423D]',
+  theatre: 'bg-[#122625]',
 };
 
 export const CATEGORY_ICON_BG: Record<EventCategory, string> = {
   concert: 'bg-[#FFF0EB] text-[#E0522E]',
-  conference: 'bg-[#E6F5F6] text-[#0D7377]',
-  sports: 'bg-[#E8F7EE] text-[#15803D]',
-  theatre: 'bg-[#FEF5E6] text-[#D98218]',
+  conference: 'bg-[#EBF4F2] text-[#0E5A53]',
+  sports: 'bg-[#EBF4F2] text-[#0E423D]',
+  theatre: 'bg-[#F4F0E8] text-[#122625]',
 };

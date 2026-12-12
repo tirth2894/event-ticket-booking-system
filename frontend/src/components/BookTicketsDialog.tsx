@@ -117,7 +117,7 @@ export function BookTicketsDialog({
             </div>
             <div className="mt-1.5 flex justify-between">
               <span className="text-[#5C6C6B]">Seats available</span>
-              <span className="font-semibold text-[#156936]">{maxSeats}</span>
+              <span className="font-semibold text-[#0E5A53]">{maxSeats}</span>
             </div>
           </div>
 

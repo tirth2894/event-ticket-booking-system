@@ -76,7 +76,7 @@ export function Navbar() {
                 <span
                   className={cn(
                     'flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold text-white',
-                    user.role === 'admin' ? 'bg-[#D98218]' : 'bg-[#0E5A53]',
+                    user.role === 'admin' ? 'bg-[#E0522E]' : 'bg-[#0E5A53]',
                   )}
                 >
                   {user.name.charAt(0).toUpperCase()}

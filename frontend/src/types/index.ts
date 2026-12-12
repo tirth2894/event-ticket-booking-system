@@ -91,3 +91,57 @@ export interface PaginatedResponse<T> {
   items: T[];
   pagination: PaginationMeta;
 }
+
+export interface BookingSummary {
+  total: number;
+  confirmed: number;
+  cancelled: number;
+  totalConfirmedSpend: number;
+}
+
+export interface PaginatedBookingsResponse extends PaginatedResponse<BookingItem> {
+  summary: BookingSummary;
+}
+
+export interface EventSalesStats {
+  ticketsSold: number;
+  bookingsCount: number;
+  totalRevenue: number;
+}
+
+export interface AdminStatsResponse {
+  totals: {
+    totalEvents: number;
+    upcomingEvents: number;
+    openSeats: number;
+    soldOutUpcoming: number;
+    totalTicketsSold: number;
+    totalRevenue: number;
+  };
+  perEvent: Record<string, EventSalesStats>;
+}
+
+export interface EventAttendeeBooking {
+  id: string;
+  user: {
+    id?: string;
+    name: string;
+    email: string;
+  } | null;
+  tickets: number;
+  totalPrice: number;
+  bookedAt: string;
+  cancelledAt?: string;
+  status: BookingStatus;
+}
+
+export interface EventBookingsResponse {
+  event: EventItem;
+  summary: {
+    ticketsSold: number;
+    confirmedBookingsCount: number;
+    cancelledBookingsCount: number;
+    totalRevenue: number;
+  };
+  bookings: EventAttendeeBooking[];
+}

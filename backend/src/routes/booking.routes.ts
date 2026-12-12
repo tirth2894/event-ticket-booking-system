@@ -8,13 +8,13 @@ import {
   validateObjectId,
   validateQuery,
 } from '../middlewares/validate.middleware';
-import { paginationQuerySchema } from '../validators/pagination.validator';
+import { listBookingsQuerySchema } from '../validators/booking.validator';
 
 const router = Router();
 
 router.use(authenticate);
 
-router.get('/me', validateQuery(paginationQuerySchema), handleGetMyBookings);
+router.get('/me', validateQuery(listBookingsQuerySchema), handleGetMyBookings);
 router.post('/:id/cancel', validateObjectId('id'), handleCancelBooking);
 
 export const bookingRoutes = router;

@@ -1,10 +1,15 @@
 import {
+  AdminStatsResponse,
   AuthResponse,
   BookingItem,
+  BookingStatus,
+  BookingSummary,
   CreateEventPayload,
+  EventBookingsResponse,
   EventItem,
   EventSearchFilters,
   LoginPayload,
+  PaginatedBookingsResponse,
   PaginatedResponse,
   PaginationMeta,
   RegisterPayload,
@@ -16,6 +21,7 @@ interface ApiEnvelope<T> {
   success: boolean;
   data: T;
   pagination?: PaginationMeta;
+  summary?: BookingSummary;
   message?: string;
 }
 
@@ -167,14 +173,49 @@ export const bookingService = {
   async getMyBookingsPaginated(
     page = 1,
     limit = 5,
-  ): Promise<PaginatedResponse<BookingItem>> {
+    status?: BookingStatus,
+  ): Promise<PaginatedBookingsResponse> {
     const res = await apiClient.get<ApiEnvelope<BookingItem[]>>(
       '/bookings/me',
       {
-        params: { page, limit },
+        params: {
+          page,
+          limit,
+          ...(status ? { status } : {}),
+        },
       },
     );
-    return normalizePagination(res.data.data, res.data.pagination, page, limit);
+    const paginated = normalizePagination(
+      res.data.data,
+      res.data.pagination,
+      page,
+      limit,
+    );
+    return {
+      ...paginated,
+      summary: res.data.summary ?? {
+        total: paginated.pagination.total,
+        confirmed: res.data.data.filter((b) => b.status === 'confirmed').length,
+        cancelled: res.data.data.filter((b) => b.status === 'cancelled').length,
+        totalConfirmedSpend: res.data.data
+          .filter((b) => b.status === 'confirmed')
+          .reduce((sum, b) => sum + b.totalPrice, 0),
+      },
+    };
+  },
+
+  async getAdminStats(): Promise<AdminStatsResponse> {
+    const res = await apiClient.get<ApiEnvelope<AdminStatsResponse>>(
+      '/events/stats',
+    );
+    return res.data.data;
+  },
+
+  async getEventBookings(eventId: string): Promise<EventBookingsResponse> {
+    const res = await apiClient.get<ApiEnvelope<EventBookingsResponse>>(
+      `/events/${eventId}/bookings`,
+    );
+    return res.data.data;
   },
 
   async cancelBooking(bookingId: string): Promise<BookingItem> {

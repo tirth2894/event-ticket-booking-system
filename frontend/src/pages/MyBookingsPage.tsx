@@ -5,12 +5,14 @@ import {
   CalendarClock,
   CheckCircle2,
   MapPin,
+  QrCode,
   Receipt,
   Ticket,
   Wallet,
 } from 'lucide-react';
 import { PaginationControls } from '@/components/PaginationControls';
 import { StatusAlert } from '@/components/StatusAlert';
+import { TicketPassDialog } from '@/components/TicketPassDialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -28,6 +30,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useAuth } from '@/context/AuthContext';
 import {
   CATEGORY_LABELS,
@@ -39,7 +42,12 @@ import {
 } from '@/lib/formatters';
 import { cn } from '@/lib/utils';
 import { bookingService } from '@/services/bookingService';
-import { BookingItem, PaginationMeta } from '@/types';
+import {
+  BookingItem,
+  BookingStatus,
+  BookingSummary,
+  PaginationMeta,
+} from '@/types';
 
 const BOOKINGS_PER_PAGE = 5;
 
@@ -50,14 +58,24 @@ const DEFAULT_PAGINATION: PaginationMeta = {
   totalPages: 1,
 };
 
+const DEFAULT_SUMMARY: BookingSummary = {
+  total: 0,
+  confirmed: 0,
+  cancelled: 0,
+  totalConfirmedSpend: 0,
+};
+
 export function MyBookingsPage() {
   const { user } = useAuth();
 
   const [bookings, setBookings] = useState<BookingItem[]>([]);
   const [pagination, setPagination] =
     useState<PaginationMeta>(DEFAULT_PAGINATION);
+  const [summary, setSummary] = useState<BookingSummary>(DEFAULT_SUMMARY);
+  const [statusFilter, setStatusFilter] = useState<'all' | BookingStatus>('all');
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
+  const [passTarget, setPassTarget] = useState<BookingItem | null>(null);
   const [cancelTarget, setCancelTarget] = useState<BookingItem | null>(null);
   const [cancelling, setCancelling] = useState(false);
   const [feedback, setFeedback] = useState<{
@@ -66,16 +84,18 @@ export function MyBookingsPage() {
   } | null>(null);
 
   const loadBookings = useCallback(
-    async (targetPage: number) => {
+    async (targetPage: number, activeStatus: 'all' | BookingStatus) => {
       if (!user) return;
       setLoading(true);
       try {
         const result = await bookingService.getMyBookingsPaginated(
           targetPage,
           BOOKINGS_PER_PAGE,
+          activeStatus === 'all' ? undefined : activeStatus,
         );
         setBookings(result.items);
         setPagination(result.pagination);
+        setSummary(result.summary);
       } catch (err) {
         setFeedback({
           variant: 'error',
@@ -90,8 +110,8 @@ export function MyBookingsPage() {
   );
 
   useEffect(() => {
-    void loadBookings(page);
-  }, [page, loadBookings]);
+    void loadBookings(page, statusFilter);
+  }, [page, statusFilter, loadBookings]);
 
   const handleConfirmCancel = async () => {
     if (!cancelTarget) return;
@@ -104,7 +124,9 @@ export function MyBookingsPage() {
         message: `Cancelled ${cancelTarget.tickets} ticket(s) for "${eventName}". Seats have been returned.`,
       });
       setCancelTarget(null);
-      await loadBookings(page);
+      const nextPage = bookings.length === 1 && page > 1 ? page - 1 : page;
+      setPage(nextPage);
+      await loadBookings(nextPage, statusFilter);
     } catch (err) {
       setFeedback({
         variant: 'error',
@@ -117,12 +139,6 @@ export function MyBookingsPage() {
     }
   };
 
-  const confirmedOnPage = bookings.filter((b) => b.status === 'confirmed');
-  const totalConfirmedSpendOnPage = confirmedOnPage.reduce(
-    (sum, b) => sum + b.totalPrice,
-    0,
-  );
-
   return (
     <div className="mx-auto w-full max-w-5xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
       <div className="flex flex-col justify-between gap-4 rounded-2xl border border-[#E6DFD5] bg-white p-6 shadow-xs sm:flex-row sm:items-center">
@@ -131,11 +147,12 @@ export function MyBookingsPage() {
             My Ticket Passes
           </h1>
           <p className="mt-1 text-sm text-[#5C6C6B]">
-            Track your confirmed passes and cancel eligible upcoming
+            View QR e-tickets, filter by status, and cancel eligible upcoming
             reservations.
           </p>
         </div>
         <Button
+          nativeButton={false}
           render={<Link to="/" />}
           className="shrink-0 rounded-full bg-[#0E5A53] px-5 text-white hover:bg-[#0A4640]"
         >
@@ -152,7 +169,7 @@ export function MyBookingsPage() {
                 Total Bookings
               </CardDescription>
               <CardTitle className="mt-1 text-2xl font-extrabold text-[#122625]">
-                {pagination.total}
+                {summary.total}
               </CardTitle>
             </div>
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F4F0E8] text-[#0E5A53]">
@@ -161,37 +178,69 @@ export function MyBookingsPage() {
           </CardHeader>
         </Card>
 
-        <Card size="sm" className="border-[#B4E4C6] bg-[#E8F7EE]/65">
+        <Card size="sm" className="border-[#B2D8D3] bg-[#EBF4F2]">
           <CardHeader className="flex flex-row items-center justify-between">
             <div>
-              <CardDescription className="font-medium text-[#156936]">
-                Confirmed (This Page)
+              <CardDescription className="font-medium text-[#0E5A53]">
+                Confirmed Passes
               </CardDescription>
-              <CardTitle className="mt-1 text-2xl font-extrabold text-[#0F4C27]">
-                {confirmedOnPage.length}
+              <CardTitle className="mt-1 text-2xl font-extrabold text-[#0E423D]">
+                {summary.confirmed}
               </CardTitle>
             </div>
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-[#15803D] shadow-2xs">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-[#0E5A53] shadow-2xs">
               <CheckCircle2 className="h-5 w-5" />
             </span>
           </CardHeader>
         </Card>
 
-        <Card size="sm" className="border-[#F6D69B] bg-[#FEF5E6]/75">
+        <Card size="sm" className="border-[#F7C5B7] bg-[#FFF0EB]">
           <CardHeader className="flex flex-row items-center justify-between">
             <div>
-              <CardDescription className="font-medium text-[#9A5B06]">
-                Active Value (Page)
+              <CardDescription className="font-medium text-[#B83B1D]">
+                Active Ticket Value
               </CardDescription>
-              <CardTitle className="mt-1 text-2xl font-extrabold text-[#7A4704]">
-                {formatCurrency(totalConfirmedSpendOnPage)}
+              <CardTitle className="mt-1 text-2xl font-extrabold text-[#8E2B14]">
+                {formatCurrency(summary.totalConfirmedSpend)}
               </CardTitle>
             </div>
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-[#D98218] shadow-2xs">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-[#E0522E] shadow-2xs">
               <Wallet className="h-5 w-5" />
             </span>
           </CardHeader>
         </Card>
+      </div>
+
+      {/* Status Filter Tabs */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Tabs
+          value={statusFilter}
+          onValueChange={(value) => {
+            setPage(1);
+            setStatusFilter(value as 'all' | BookingStatus);
+          }}
+        >
+          <TabsList className="bg-[#EFEAE1] p-1">
+            <TabsTrigger
+              value="all"
+              className="data-active:bg-[#0E423D] data-active:text-white"
+            >
+              All ({summary.total})
+            </TabsTrigger>
+            <TabsTrigger
+              value="confirmed"
+              className="data-active:bg-[#0E5A53] data-active:text-white"
+            >
+              Confirmed ({summary.confirmed})
+            </TabsTrigger>
+            <TabsTrigger
+              value="cancelled"
+              className="data-active:bg-[#E0522E] data-active:text-white"
+            >
+              Cancelled ({summary.cancelled})
+            </TabsTrigger>
+          </TabsList>
+        </Tabs>
       </div>
 
       {feedback && (
@@ -217,19 +266,37 @@ export function MyBookingsPage() {
             <Receipt className="h-6 w-6" />
           </span>
           <h2 className="mt-3 text-lg font-bold text-[#122625]">
-            No bookings yet
+            {statusFilter === 'all'
+              ? 'No bookings yet'
+              : `No ${statusFilter} bookings`}
           </h2>
           <p className="mt-1 max-w-sm text-sm text-[#5C6C6B]">
-            You haven&apos;t reserved any event tickets yet. Explore upcoming
-            events to lock in your seats.
+            {statusFilter === 'all'
+              ? "You haven't reserved any event tickets yet. Explore upcoming events to lock in your seats."
+              : `You don't have any ${statusFilter} ticket reservations right now.`}
           </p>
-          <Button
-            size="sm"
-            className="mt-4 rounded-full bg-[#E0522E] px-5 text-white hover:bg-[#C94422]"
-            render={<Link to="/" />}
-          >
-            Explore Events
-          </Button>
+          {statusFilter === 'all' ? (
+            <Button
+              nativeButton={false}
+              size="sm"
+              className="mt-4 rounded-full bg-[#E0522E] px-5 text-white hover:bg-[#C94422]"
+              render={<Link to="/" />}
+            >
+              Explore Events
+            </Button>
+          ) : (
+            <Button
+              variant="outline"
+              size="sm"
+              className="mt-4 rounded-full"
+              onClick={() => {
+                setPage(1);
+                setStatusFilter('all');
+              }}
+            >
+              Show All Bookings
+            </Button>
+          )}
         </div>
       ) : (
         <div className="space-y-4">
@@ -247,8 +314,8 @@ export function MyBookingsPage() {
                 className={cn(
                   'overflow-hidden border-[#E6DFD5] bg-white transition-shadow hover:shadow-sm',
                   isConfirmed
-                    ? 'border-l-4 border-l-[#15803D]'
-                    : 'border-l-4 border-l-[#C8C0B4] opacity-85',
+                    ? 'border-l-4 border-l-[#0E5A53]'
+                    : 'border-l-4 border-l-[#D6CEC2] opacity-85',
                 )}
               >
                 <CardContent className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
@@ -265,7 +332,7 @@ export function MyBookingsPage() {
                       <Badge
                         className={
                           isConfirmed
-                            ? 'bg-[#15803D] text-white hover:bg-[#15803D]'
+                            ? 'bg-[#0E5A53] text-white hover:bg-[#0E5A53]'
                             : 'bg-[#E5E0D8] text-[#52605F] hover:bg-[#E5E0D8]'
                         }
                       >
@@ -291,7 +358,7 @@ export function MyBookingsPage() {
                             .join(' • ')}
                         </span>
                         <span className="inline-flex items-center gap-1.5">
-                          <CalendarClock className="h-4 w-4 shrink-0 text-[#D98218]" />
+                          <CalendarClock className="h-4 w-4 shrink-0 text-[#E0522E]" />
                           {formatEventDateTime(linkedEvent.dateTime)}
                         </span>
                       </div>
@@ -302,7 +369,7 @@ export function MyBookingsPage() {
                     </p>
                   </div>
 
-                  <div className="flex shrink-0 flex-row items-center justify-between gap-4 border-t border-dashed border-[#E2DBD0] pt-3 sm:flex-col sm:items-end sm:border-t-0 sm:border-l sm:pt-0 sm:pl-6">
+                  <div className="flex shrink-0 flex-row items-center justify-between gap-3 border-t border-dashed border-[#E2DBD0] pt-3 sm:flex-col sm:items-end sm:border-t-0 sm:border-l sm:pt-0 sm:pl-6">
                     <div className="sm:text-right">
                       <p className="text-xs font-semibold tracking-wide text-[#0E5A53] uppercase">
                         {booking.tickets}{' '}
@@ -313,22 +380,37 @@ export function MyBookingsPage() {
                       </p>
                     </div>
 
-                    {canCancel ? (
-                      <Button
-                        type="button"
-                        variant="destructive"
-                        size="sm"
-                        className="rounded-full"
-                        onClick={() => setCancelTarget(booking)}
-                      >
-                        <Ban className="h-3.5 w-3.5" />
-                        Cancel Pass
-                      </Button>
-                    ) : isConfirmed && started ? (
-                      <span className="rounded-full bg-[#F4F0E8] px-3 py-1 text-xs font-medium text-[#5C6C6B]">
-                        Event Started
-                      </span>
-                    ) : null}
+                    <div className="flex flex-wrap items-center justify-end gap-2">
+                      {isConfirmed && (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          className="rounded-full border-[#B2E0E3] bg-[#EBF4F2] text-[#0E5A53] hover:bg-[#D7EBE7]"
+                          onClick={() => setPassTarget(booking)}
+                        >
+                          <QrCode className="h-3.5 w-3.5" />
+                          View Pass
+                        </Button>
+                      )}
+
+                      {canCancel ? (
+                        <Button
+                          type="button"
+                          variant="destructive"
+                          size="sm"
+                          className="rounded-full"
+                          onClick={() => setCancelTarget(booking)}
+                        >
+                          <Ban className="h-3.5 w-3.5" />
+                          Cancel Pass
+                        </Button>
+                      ) : isConfirmed && started ? (
+                        <span className="rounded-full bg-[#F4F0E8] px-3 py-1 text-xs font-medium text-[#5C6C6B]">
+                          Event Started
+                        </span>
+                      ) : null}
+                    </div>
                   </div>
                 </CardContent>
               </Card>
@@ -342,6 +424,15 @@ export function MyBookingsPage() {
           />
         </div>
       )}
+
+      <TicketPassDialog
+        booking={passTarget}
+        holderName={user?.name ?? 'Guest'}
+        open={Boolean(passTarget)}
+        onOpenChange={(open) => {
+          if (!open) setPassTarget(null);
+        }}
+      />
 
       <Dialog
         open={Boolean(cancelTarget)}

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { paginationQuerySchema } from './pagination.validator';
 
 export const bookTicketsSchema = z
   .object({
@@ -9,4 +10,11 @@ export const bookTicketsSchema = z
   })
   .strict();
 
+export const listBookingsQuerySchema = z
+  .object({
+    status: z.enum(['confirmed', 'cancelled']).optional(),
+  })
+  .merge(paginationQuerySchema);
+
 export type BookTicketsInput = z.infer<typeof bookTicketsSchema>;
+export type ListBookingsQuery = z.infer<typeof listBookingsQuerySchema>;

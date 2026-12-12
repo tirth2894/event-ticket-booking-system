@@ -1,10 +1,9 @@
+import mongoose, { FilterQuery } from 'mongoose';
 import { AppError } from '../middlewares/errorHandler';
-import { Booking } from '../models/Booking';
+import { Booking, IBooking } from '../models/Booking';
 import { Event } from '../models/Event';
-import {
-  buildPaginationMeta,
-  PaginationParams,
-} from '../validators/pagination.validator';
+import { ListBookingsQuery } from '../validators/booking.validator';
+import { buildPaginationMeta } from '../validators/pagination.validator';
 
 const POPULATED_EVENT_FIELDS =
   'eventCode name venue city state country category dateTime ticketPrice seatsAvailable';
@@ -69,13 +68,48 @@ export async function bookEventTickets(
 }
 
 /**
- * Retrieves bookings belonging strictly to the authenticated user, with optional pagination.
+ * Retrieves bookings belonging strictly to the authenticated user, with optional status filter, pagination, and summary counts.
  */
 export async function getUserBookings(
   userId: string,
-  { page, limit }: PaginationParams = {},
+  { page, limit, status }: ListBookingsQuery = {},
 ) {
-  const filter = { user: userId };
+  const filter: FilterQuery<IBooking> = {
+    user: userId,
+    ...(status ? { status } : {}),
+  };
+
+  const summaryRows = await Booking.aggregate<{
+    _id: 'confirmed' | 'cancelled';
+    count: number;
+    spend: number;
+  }>([
+    { $match: { user: new mongoose.Types.ObjectId(userId) } },
+    {
+      $group: {
+        _id: '$status',
+        count: { $sum: 1 },
+        spend: { $sum: '$totalPrice' },
+      },
+    },
+  ]);
+
+  const summary = {
+    total: 0,
+    confirmed: 0,
+    cancelled: 0,
+    totalConfirmedSpend: 0,
+  };
+
+  for (const row of summaryRows) {
+    summary.total += row.count;
+    if (row._id === 'confirmed') {
+      summary.confirmed = row.count;
+      summary.totalConfirmedSpend = Number(row.spend.toFixed(2));
+    } else if (row._id === 'cancelled') {
+      summary.cancelled = row.count;
+    }
+  }
 
   if (page !== undefined || limit !== undefined) {
     const currentPage = page ?? 1;
@@ -92,6 +126,7 @@ export async function getUserBookings(
     return {
       items: bookings.map((booking) => booking.toJSON()),
       pagination: buildPaginationMeta(currentPage, currentLimit, total),
+      summary,
     };
   }
 
@@ -101,6 +136,7 @@ export async function getUserBookings(
 
   return {
     items: bookings.map((booking) => booking.toJSON()),
+    summary,
   };
 }
 

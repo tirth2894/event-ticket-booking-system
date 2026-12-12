@@ -23,7 +23,7 @@ const CATEGORY_OPTIONS: Array<{
   {
     value: 'all',
     label: 'All Events',
-    activeClass: 'bg-[#0E4D47] text-white border-[#0E4D47]',
+    activeClass: 'bg-[#0E423D] text-white border-[#0E423D]',
   },
   {
     value: 'concert',
@@ -33,17 +33,17 @@ const CATEGORY_OPTIONS: Array<{
   {
     value: 'conference',
     label: CATEGORY_LABELS.conference,
-    activeClass: 'bg-[#0D7377] text-white border-[#0D7377]',
+    activeClass: 'bg-[#0E5A53] text-white border-[#0E5A53]',
   },
   {
     value: 'sports',
     label: CATEGORY_LABELS.sports,
-    activeClass: 'bg-[#15803D] text-white border-[#15803D]',
+    activeClass: 'bg-[#0E423D] text-white border-[#0E423D]',
   },
   {
     value: 'theatre',
     label: CATEGORY_LABELS.theatre,
-    activeClass: 'bg-[#D98218] text-white border-[#D98218]',
+    activeClass: 'bg-[#122625] text-white border-[#122625]',
   },
 ];
 
