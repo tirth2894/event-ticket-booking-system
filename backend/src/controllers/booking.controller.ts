@@ -7,6 +7,7 @@ import {
   cancelUserBooking,
   getUserBookings,
 } from '../services/booking.service';
+import { PaginationParams } from '../validators/pagination.validator';
 
 function requireUserId(req: Request): string {
   if (!req.user?.id) {
@@ -33,10 +34,12 @@ export const handleBookTickets = asyncHandler(
 export const handleGetMyBookings = asyncHandler(
   async (req: Request, res: Response) => {
     const userId = requireUserId(req);
-    const bookings = await getUserBookings(userId);
+    const query = (res.locals.query ?? {}) as PaginationParams;
+    const { items, pagination } = await getUserBookings(userId, query);
     res.status(200).json({
       success: true,
-      data: bookings,
+      data: items,
+      ...(pagination ? { pagination } : {}),
     });
   },
 );

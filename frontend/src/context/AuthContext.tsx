@@ -3,10 +3,12 @@ import {
   ReactNode,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useState,
 } from 'react';
-import { mockBookingService } from '@/services/mockService';
+import { UNAUTHORIZED_EVENT } from '@/services/api';
+import { bookingService } from '@/services/bookingService';
 import { LoginPayload, RegisterPayload, User } from '@/types';
 
 interface AuthContextValue {
@@ -19,7 +21,7 @@ interface AuthContextValue {
   logout: () => void;
 }
 
-const STORAGE_USER_KEY = 'stagepass_demo_user';
+const STORAGE_USER_KEY = 'stagepass_user';
 const STORAGE_TOKEN_KEY = 'token';
 
 function loadStoredUser(): User | null {
@@ -46,9 +48,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setToken(nextToken);
   }, []);
 
+  const logout = useCallback(() => {
+    localStorage.removeItem(STORAGE_USER_KEY);
+    localStorage.removeItem(STORAGE_TOKEN_KEY);
+    setUser(null);
+    setToken(null);
+  }, []);
+
+  useEffect(() => {
+    const handleUnauthorized = () => {
+      logout();
+    };
+    window.addEventListener(UNAUTHORIZED_EVENT, handleUnauthorized);
+    return () => {
+      window.removeEventListener(UNAUTHORIZED_EVENT, handleUnauthorized);
+    };
+  }, [logout]);
+
   const login = useCallback(
     async (payload: LoginPayload) => {
-      const response = await mockBookingService.login(payload);
+      const response = await bookingService.login(payload);
       persistSession(response.user, response.token);
       return response.user;
     },
@@ -57,19 +76,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const register = useCallback(
     async (payload: RegisterPayload) => {
-      const response = await mockBookingService.register(payload);
+      const response = await bookingService.register(payload);
       persistSession(response.user, response.token);
       return response.user;
     },
     [persistSession],
   );
-
-  const logout = useCallback(() => {
-    localStorage.removeItem(STORAGE_USER_KEY);
-    localStorage.removeItem(STORAGE_TOKEN_KEY);
-    setUser(null);
-    setToken(null);
-  }, []);
 
   const value = useMemo<AuthContextValue>(
     () => ({

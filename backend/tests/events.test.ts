@@ -118,6 +118,9 @@ describe('Events API (/api/events)', () => {
         eventCode: 'CON-2026',
         name: 'Rock Night Live',
         venue: 'Madison Square Garden',
+        city: 'New York',
+        state: 'NY',
+        country: 'USA',
         category: 'concert',
         dateTime: eventDate,
         ticketPrice: 120,
@@ -130,6 +133,9 @@ describe('Events API (/api/events)', () => {
         eventCode: payload.eventCode,
         name: payload.name,
         venue: payload.venue,
+        city: payload.city,
+        state: payload.state,
+        country: payload.country,
         category: payload.category,
         ticketPrice: payload.ticketPrice,
         seatsAvailable: payload.seatsAvailable,
@@ -223,6 +229,56 @@ describe('Events API (/api/events)', () => {
       expect(codes).toContain('FUT-001');
       expect(codes).toContain('FUT-002');
       expect(codes).not.toContain('PAST-001');
+
+      // Regular users cannot bypass upcoming-only filter with includePast=true
+      const userIncludePastRes = await request(app)
+        .get('/api/events?includePast=true')
+        .set('Authorization', `Bearer ${userToken}`);
+      expect(userIncludePastRes.status).toBe(200);
+      expect(userIncludePastRes.body.data).toHaveLength(2);
+
+      // Admins can view all events (including past) with includePast=true
+      const adminIncludePastRes = await request(app)
+        .get('/api/events?includePast=true')
+        .set('Authorization', `Bearer ${adminToken}`);
+      expect(adminIncludePastRes.status).toBe(200);
+      expect(adminIncludePastRes.body.data).toHaveLength(3);
+    });
+
+    it('paginates upcoming events when page and limit are provided', async () => {
+      const { adminToken, userToken } = await setupAdminAndUser();
+
+      for (let i = 1; i <= 5; i += 1) {
+        await createEventAsAdmin(app, adminToken, {
+          eventCode: `PG-${i}`,
+          name: `Event ${i}`,
+          dateTime: futureDate(i),
+        });
+      }
+
+      const page1 = await request(app)
+        .get('/api/events?page=1&limit=2')
+        .set('Authorization', `Bearer ${userToken}`);
+      expect(page1.status).toBe(200);
+      expect(page1.body.data).toHaveLength(2);
+      expect(page1.body.pagination).toEqual({
+        page: 1,
+        limit: 2,
+        total: 5,
+        totalPages: 3,
+      });
+
+      const page3 = await request(app)
+        .get('/api/events?page=3&limit=2')
+        .set('Authorization', `Bearer ${userToken}`);
+      expect(page3.status).toBe(200);
+      expect(page3.body.data).toHaveLength(1);
+      expect(page3.body.pagination.page).toBe(3);
+
+      const invalidPage = await request(app)
+        .get('/api/events?page=0&limit=100')
+        .set('Authorization', `Bearer ${userToken}`);
+      expect(invalidPage.status).toBe(400);
     });
   });
 
@@ -234,6 +290,9 @@ describe('Events API (/api/events)', () => {
         eventCode: 'SRCH-1',
         name: 'Jazz Under The Stars',
         venue: 'Blue Note Club',
+        city: 'Austin',
+        state: 'TX',
+        country: 'USA',
         category: 'concert',
         dateTime: futureDate(3),
         ticketPrice: 45,
@@ -242,6 +301,9 @@ describe('Events API (/api/events)', () => {
         eventCode: 'SRCH-2',
         name: 'TypeScript Global Conf',
         venue: 'Moscone Center',
+        city: 'San Francisco',
+        state: 'CA',
+        country: 'USA',
         category: 'conference',
         dateTime: futureDate(15),
         ticketPrice: 250,
@@ -250,6 +312,9 @@ describe('Events API (/api/events)', () => {
         eventCode: 'SRCH-3',
         name: 'Hamlet Classic Theatre',
         venue: 'Royal Theatre',
+        city: 'London',
+        state: 'England',
+        country: 'UK',
         category: 'theatre',
         dateTime: futureDate(25),
         ticketPrice: 80,
@@ -270,6 +335,21 @@ describe('Events API (/api/events)', () => {
       expect(byVenue.status).toBe(200);
       expect(byVenue.body.data).toHaveLength(1);
       expect(byVenue.body.data[0].eventCode).toBe('SRCH-2');
+
+      // Filter by city, state, country
+      const byCity = await request(app)
+        .get('/api/events/search?city=austin')
+        .set('Authorization', `Bearer ${userToken}`);
+      expect(byCity.status).toBe(200);
+      expect(byCity.body.data).toHaveLength(1);
+      expect(byCity.body.data[0].eventCode).toBe('SRCH-1');
+
+      const byCountry = await request(app)
+        .get('/api/events/search?country=UK')
+        .set('Authorization', `Bearer ${userToken}`);
+      expect(byCountry.status).toBe(200);
+      expect(byCountry.body.data).toHaveLength(1);
+      expect(byCountry.body.data[0].eventCode).toBe('SRCH-3');
 
       // Filter by category
       const byCategory = await request(app)
@@ -330,6 +410,9 @@ describe('Events API (/api/events)', () => {
         .send({
           eventCode: 'UPD-101',
           name: 'Updated Name',
+          city: 'Chicago',
+          state: 'IL',
+          country: 'USA',
           ticketPrice: 75,
         });
 
@@ -338,6 +421,9 @@ describe('Events API (/api/events)', () => {
       expect(response.body.data).toMatchObject({
         eventCode: 'UPD-101',
         name: 'Updated Name',
+        city: 'Chicago',
+        state: 'IL',
+        country: 'USA',
         ticketPrice: 75,
       });
     });

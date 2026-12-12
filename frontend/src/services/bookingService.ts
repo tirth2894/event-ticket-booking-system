@@ -1,0 +1,177 @@
+import {
+  AuthResponse,
+  BookingItem,
+  CreateEventPayload,
+  EventItem,
+  EventSearchFilters,
+  LoginPayload,
+  PaginatedResponse,
+  PaginationMeta,
+  RegisterPayload,
+  UpdateEventPayload,
+} from '@/types';
+import { apiClient } from './api';
+
+interface ApiEnvelope<T> {
+  success: boolean;
+  data: T;
+  pagination?: PaginationMeta;
+  message?: string;
+}
+
+function buildSearchParams(
+  filters: EventSearchFilters,
+  page?: number,
+  limit?: number,
+): Record<string, string | number> {
+  const params: Record<string, string | number> = {};
+
+  if (filters.name?.trim()) {
+    params.name = filters.name.trim();
+  }
+  if (filters.venue?.trim()) {
+    params.venue = filters.venue.trim();
+  }
+  if (filters.category && filters.category !== 'all') {
+    params.category = filters.category;
+  }
+  if (filters.startDate) {
+    params.startDate = new Date(filters.startDate).toISOString();
+  }
+  if (filters.endDate) {
+    params.endDate = new Date(`${filters.endDate}T23:59:59.999`).toISOString();
+  }
+  if (filters.minPrice !== undefined && filters.minPrice !== '') {
+    params.minPrice = String(filters.minPrice);
+  }
+  if (filters.maxPrice !== undefined && filters.maxPrice !== '') {
+    params.maxPrice = String(filters.maxPrice);
+  }
+  if (page !== undefined) {
+    params.page = page;
+  }
+  if (limit !== undefined) {
+    params.limit = limit;
+  }
+
+  return params;
+}
+
+function normalizePagination<T>(
+  items: T[],
+  pagination?: PaginationMeta,
+  fallbackPage = 1,
+  fallbackLimit = 10,
+): PaginatedResponse<T> {
+  return {
+    items,
+    pagination: pagination ?? {
+      page: fallbackPage,
+      limit: fallbackLimit,
+      total: items.length,
+      totalPages: 1,
+    },
+  };
+}
+
+export const bookingService = {
+  async login(payload: LoginPayload): Promise<AuthResponse> {
+    const res = await apiClient.post<ApiEnvelope<AuthResponse>>(
+      '/auth/login',
+      payload,
+    );
+    return res.data.data;
+  },
+
+  async register(payload: RegisterPayload): Promise<AuthResponse> {
+    const res = await apiClient.post<ApiEnvelope<AuthResponse>>(
+      '/auth/register',
+      payload,
+    );
+    return res.data.data;
+  },
+
+  async getEventsPaginated(
+    options: { includePast?: boolean; page?: number; limit?: number } = {},
+  ): Promise<PaginatedResponse<EventItem>> {
+    const { includePast = false, page = 1, limit = 6 } = options;
+    const res = await apiClient.get<ApiEnvelope<EventItem[]>>('/events', {
+      params: {
+        ...(includePast ? { includePast: 'true' } : {}),
+        page,
+        limit,
+      },
+    });
+    return normalizePagination(res.data.data, res.data.pagination, page, limit);
+  },
+
+  async searchEventsPaginated(
+    filters: EventSearchFilters,
+    page = 1,
+    limit = 6,
+  ): Promise<PaginatedResponse<EventItem>> {
+    const res = await apiClient.get<ApiEnvelope<EventItem[]>>(
+      '/events/search',
+      {
+        params: buildSearchParams(filters, page, limit),
+      },
+    );
+    return normalizePagination(res.data.data, res.data.pagination, page, limit);
+  },
+
+  async createEvent(payload: CreateEventPayload): Promise<EventItem> {
+    const res = await apiClient.post<ApiEnvelope<EventItem>>('/events', payload);
+    return res.data.data;
+  },
+
+  async updateEvent(
+    eventId: string,
+    payload: UpdateEventPayload,
+  ): Promise<EventItem> {
+    const res = await apiClient.put<ApiEnvelope<EventItem>>(
+      `/events/${eventId}`,
+      payload,
+    );
+    return res.data.data;
+  },
+
+  async deleteEvent(eventId: string): Promise<void> {
+    await apiClient.delete(`/events/${eventId}`);
+  },
+
+  async addSeats(eventId: string, seats: number): Promise<EventItem> {
+    const res = await apiClient.post<ApiEnvelope<EventItem>>(
+      `/events/${eventId}/add-seats`,
+      { seats },
+    );
+    return res.data.data;
+  },
+
+  async bookTickets(eventId: string, tickets: number): Promise<BookingItem> {
+    const res = await apiClient.post<ApiEnvelope<BookingItem>>(
+      `/events/${eventId}/book`,
+      { tickets },
+    );
+    return res.data.data;
+  },
+
+  async getMyBookingsPaginated(
+    page = 1,
+    limit = 5,
+  ): Promise<PaginatedResponse<BookingItem>> {
+    const res = await apiClient.get<ApiEnvelope<BookingItem[]>>(
+      '/bookings/me',
+      {
+        params: { page, limit },
+      },
+    );
+    return normalizePagination(res.data.data, res.data.pagination, page, limit);
+  },
+
+  async cancelBooking(bookingId: string): Promise<BookingItem> {
+    const res = await apiClient.post<ApiEnvelope<BookingItem>>(
+      `/bookings/${bookingId}/cancel`,
+    );
+    return res.data.data;
+  },
+};

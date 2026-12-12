@@ -18,6 +18,9 @@ export interface TestEventInput {
   eventCode: string;
   name: string;
   venue: string;
+  city: string;
+  state: string;
+  country: string;
   category: 'concert' | 'conference' | 'sports' | 'theatre';
   dateTime: string;
   ticketPrice: number;
@@ -139,6 +142,9 @@ export async function createEventAsAdmin(
     eventCode: overrides.eventCode ?? `EVT-${suffix}`,
     name: overrides.name ?? 'Summer Music Festival',
     venue: overrides.venue ?? 'Grand Arena',
+    city: overrides.city ?? 'New York',
+    state: overrides.state ?? 'NY',
+    country: overrides.country ?? 'USA',
     category: overrides.category ?? 'concert',
     dateTime: overrides.dateTime ?? futureDate(10),
     ticketPrice: overrides.ticketPrice ?? 50,

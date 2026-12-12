@@ -292,6 +292,39 @@ describe('Bookings API (/api/events/:id/book & /api/bookings)', () => {
       expect(aliceBookings.body.data[0].totalPrice).toBe(80);
       expect(aliceBookings.body.data[0].status).toBe('confirmed');
     });
+
+    it('paginates user bookings when page and limit are provided', async () => {
+      const { adminToken, aliceToken } = await setupActors();
+
+      for (let i = 1; i <= 3; i += 1) {
+        const { event } = await createEventAsAdmin(app, adminToken, {
+          eventCode: `BPG-${i}`,
+          seatsAvailable: 10,
+        });
+        await request(app)
+          .post(`/api/events/${getEntityId(event!)}/book`)
+          .set('Authorization', `Bearer ${aliceToken}`)
+          .send({ tickets: 1 });
+      }
+
+      const page1 = await request(app)
+        .get('/api/bookings/me?page=1&limit=2')
+        .set('Authorization', `Bearer ${aliceToken}`);
+      expect(page1.status).toBe(200);
+      expect(page1.body.data).toHaveLength(2);
+      expect(page1.body.pagination).toEqual({
+        page: 1,
+        limit: 2,
+        total: 3,
+        totalPages: 2,
+      });
+
+      const page2 = await request(app)
+        .get('/api/bookings/me?page=2&limit=2')
+        .set('Authorization', `Bearer ${aliceToken}`);
+      expect(page2.status).toBe(200);
+      expect(page2.body.data).toHaveLength(1);
+    });
   });
 
   describe('POST /api/bookings/:id/cancel', () => {

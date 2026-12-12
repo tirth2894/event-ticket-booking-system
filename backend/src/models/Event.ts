@@ -13,6 +13,9 @@ export interface IEvent extends Document {
   eventCode: string;
   name: string;
   venue: string;
+  city: string;
+  state: string;
+  country: string;
   category: EventCategory;
   dateTime: Date;
   ticketPrice: number;
@@ -43,6 +46,27 @@ const eventSchema = new Schema<IEvent>(
       trim: true,
       minlength: 2,
       maxlength: 150,
+    },
+    city: {
+      type: String,
+      required: true,
+      trim: true,
+      minlength: 2,
+      maxlength: 100,
+    },
+    state: {
+      type: String,
+      required: true,
+      trim: true,
+      minlength: 2,
+      maxlength: 100,
+    },
+    country: {
+      type: String,
+      required: true,
+      trim: true,
+      minlength: 2,
+      maxlength: 100,
     },
     category: {
       type: String,

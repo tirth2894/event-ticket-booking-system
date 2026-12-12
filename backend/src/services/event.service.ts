@@ -6,6 +6,43 @@ import {
   SearchEventsQuery,
   UpdateEventInput,
 } from '../validators/event.validator';
+import {
+  buildPaginationMeta,
+  PaginationMeta,
+  PaginationParams,
+} from '../validators/pagination.validator';
+
+export interface PaginatedResult<T> {
+  items: T[];
+  pagination?: PaginationMeta;
+}
+
+async function findPaginatedEvents(
+  filter: FilterQuery<IEvent>,
+  { page, limit }: PaginationParams = {},
+): Promise<PaginatedResult<Record<string, unknown>>> {
+  if (page !== undefined || limit !== undefined) {
+    const currentPage = page ?? 1;
+    const currentLimit = limit ?? 10;
+    const [events, total] = await Promise.all([
+      Event.find(filter)
+        .sort({ dateTime: 1 })
+        .skip((currentPage - 1) * currentLimit)
+        .limit(currentLimit),
+      Event.countDocuments(filter),
+    ]);
+
+    return {
+      items: events.map((event) => event.toJSON()),
+      pagination: buildPaginationMeta(currentPage, currentLimit, total),
+    };
+  }
+
+  const events = await Event.find(filter).sort({ dateTime: 1 });
+  return {
+    items: events.map((event) => event.toJSON()),
+  };
+}
 
 function escapeRegex(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -38,6 +75,9 @@ export async function createEvent(input: CreateEventInput) {
     eventCode: input.eventCode,
     name: input.name,
     venue: input.venue,
+    city: input.city,
+    state: input.state,
+    country: input.country,
     category: input.category,
     dateTime: new Date(input.dateTime),
     ticketPrice: input.ticketPrice,
@@ -48,13 +88,16 @@ export async function createEvent(input: CreateEventInput) {
 }
 
 /**
- * Lists all upcoming events ordered chronologically.
+ * Lists upcoming events (or all events when includePast is true for admins), ordered chronologically.
  */
-export async function getUpcomingEvents() {
-  const events = await Event.find({ dateTime: { $gt: new Date() } }).sort({
-    dateTime: 1,
-  });
-  return events.map((event) => event.toJSON());
+export async function getUpcomingEvents(
+  includePast = false,
+  pagination?: PaginationParams,
+) {
+  const filter: FilterQuery<IEvent> = includePast
+    ? {}
+    : { dateTime: { $gt: new Date() } };
+  return findPaginatedEvents(filter, pagination);
 }
 
 /**
@@ -69,6 +112,18 @@ export async function searchEvents(query: SearchEventsQuery) {
 
   if (query.venue) {
     filter.venue = { $regex: escapeRegex(query.venue), $options: 'i' };
+  }
+
+  if (query.city) {
+    filter.city = { $regex: escapeRegex(query.city), $options: 'i' };
+  }
+
+  if (query.state) {
+    filter.state = { $regex: escapeRegex(query.state), $options: 'i' };
+  }
+
+  if (query.country) {
+    filter.country = { $regex: escapeRegex(query.country), $options: 'i' };
   }
 
   if (query.category) {
@@ -96,8 +151,10 @@ export async function searchEvents(query: SearchEventsQuery) {
     };
   }
 
-  const events = await Event.find(filter).sort({ dateTime: 1 });
-  return events.map((event) => event.toJSON());
+  return findPaginatedEvents(filter, {
+    page: query.page,
+    limit: query.limit,
+  });
 }
 
 /**
@@ -115,6 +172,9 @@ export async function updateEvent(eventId: string, input: UpdateEventInput) {
   }
   if (input.name !== undefined) event.name = input.name;
   if (input.venue !== undefined) event.venue = input.venue;
+  if (input.city !== undefined) event.city = input.city;
+  if (input.state !== undefined) event.state = input.state;
+  if (input.country !== undefined) event.country = input.country;
   if (input.category !== undefined) event.category = input.category;
   if (input.dateTime !== undefined) event.dateTime = new Date(input.dateTime);
   if (input.ticketPrice !== undefined) event.ticketPrice = input.ticketPrice;

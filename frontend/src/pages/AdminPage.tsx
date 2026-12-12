@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
   AlertTriangle,
+  CalendarClock,
   CalendarDays,
+  MapPin,
   Pencil,
   Plus,
   PlusCircle,
@@ -11,6 +13,7 @@ import {
 } from 'lucide-react';
 import { AddSeatsDialog } from '@/components/AddSeatsDialog';
 import { EventFormDialog } from '@/components/EventFormDialog';
+import { PaginationControls } from '@/components/PaginationControls';
 import { StatusAlert } from '@/components/StatusAlert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -44,11 +47,23 @@ import {
   formatEventDateTime,
   isEventStarted,
 } from '@/lib/formatters';
-import { mockBookingService } from '@/services/mockService';
-import { CreateEventPayload, EventItem } from '@/types';
+import { bookingService } from '@/services/bookingService';
+import { CreateEventPayload, EventItem, PaginationMeta } from '@/types';
+
+const ADMIN_EVENTS_PER_PAGE = 8;
+
+const DEFAULT_PAGINATION: PaginationMeta = {
+  page: 1,
+  limit: ADMIN_EVENTS_PER_PAGE,
+  total: 0,
+  totalPages: 1,
+};
 
 export function AdminPage() {
   const [events, setEvents] = useState<EventItem[]>([]);
+  const [pagination, setPagination] =
+    useState<PaginationMeta>(DEFAULT_PAGINATION);
+  const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [formOpen, setFormOpen] = useState(false);
   const [editingEvent, setEditingEvent] = useState<EventItem | null>(null);
@@ -60,11 +75,16 @@ export function AdminPage() {
     message: string;
   } | null>(null);
 
-  const loadEvents = useCallback(async () => {
+  const loadEvents = useCallback(async (targetPage: number) => {
     setLoading(true);
     try {
-      const data = await mockBookingService.getAllEvents(true);
-      setEvents(data);
+      const result = await bookingService.getEventsPaginated({
+        includePast: true,
+        page: targetPage,
+        limit: ADMIN_EVENTS_PER_PAGE,
+      });
+      setEvents(result.items);
+      setPagination(result.pagination);
     } catch (err) {
       setFeedback({
         variant: 'error',
@@ -76,49 +96,51 @@ export function AdminPage() {
   }, []);
 
   useEffect(() => {
-    void loadEvents();
-  }, [loadEvents]);
+    void loadEvents(page);
+  }, [page, loadEvents]);
 
   const handleSaveEvent = async (
     payload: CreateEventPayload,
     editingId?: string,
   ) => {
     if (editingId) {
-      const updated = await mockBookingService.updateEvent(editingId, payload);
+      const updated = await bookingService.updateEvent(editingId, payload);
       setFeedback({
         variant: 'success',
         message: `Updated event "${updated.name}".`,
       });
     } else {
-      const created = await mockBookingService.createEvent(payload);
+      const created = await bookingService.createEvent(payload);
       setFeedback({
         variant: 'success',
         message: `Created event "${created.name}" (${created.eventCode}).`,
       });
     }
-    await loadEvents();
+    await loadEvents(page);
   };
 
   const handleAddSeats = async (eventId: string, seats: number) => {
-    const updated = await mockBookingService.addSeats(eventId, seats);
+    const updated = await bookingService.addSeats(eventId, seats);
     setFeedback({
       variant: 'success',
       message: `Added ${seats} seats to "${updated.name}". New availability: ${updated.seatsAvailable}.`,
     });
-    await loadEvents();
+    await loadEvents(page);
   };
 
   const handleConfirmDelete = async () => {
     if (!deleteTarget) return;
     setDeleting(true);
     try {
-      await mockBookingService.deleteEvent(deleteTarget.id);
+      await bookingService.deleteEvent(deleteTarget.id);
       setFeedback({
         variant: 'success',
         message: `Deleted event "${deleteTarget.name}".`,
       });
       setDeleteTarget(null);
-      await loadEvents();
+      const nextPage = events.length === 1 && page > 1 ? page - 1 : page;
+      setPage(nextPage);
+      await loadEvents(nextPage);
     } catch (err) {
       setFeedback({
         variant: 'error',
@@ -130,18 +152,44 @@ export function AdminPage() {
     }
   };
 
-  const upcomingCount = events.filter((e) => !isEventStarted(e.dateTime)).length;
-  const soldOutCount = events.filter(
+  const upcomingOnPage = events.filter(
+    (e) => !isEventStarted(e.dateTime),
+  ).length;
+  const soldOutOnPage = events.filter(
     (e) => !isEventStarted(e.dateTime) && e.seatsAvailable === 0,
   ).length;
-  const totalSeats = events
+  const totalSeatsOnPage = events
     .filter((e) => !isEventStarted(e.dateTime))
     .reduce((sum, e) => sum + e.seatsAvailable, 0);
 
+  const renderStatusBadge = (event: EventItem) => {
+    const started = isEventStarted(event.dateTime);
+    const soldOut = event.seatsAvailable === 0;
+
+    if (started) {
+      return (
+        <Badge variant="secondary" className="bg-[#E5E0D8] text-[#52605F]">
+          Past
+        </Badge>
+      );
+    }
+    if (soldOut) {
+      return <Badge variant="destructive">Sold Out</Badge>;
+    }
+    return (
+      <Badge
+        variant="outline"
+        className="border-[#B4E4C6] bg-[#E8F7EE] font-semibold text-[#156936]"
+      >
+        On Sale
+      </Badge>
+    );
+  };
+
   return (
-    <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
+    <div className="mx-auto w-full max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
       <div className="flex flex-col justify-between gap-4 rounded-2xl border border-[#E6DFD5] bg-white p-6 shadow-xs sm:flex-row sm:items-center">
-        <div className="space-y-1">
+        <div className="min-w-0 space-y-1">
           <div className="flex items-center gap-2">
             <Badge className="gap-1 border border-[#F6D69B] bg-[#FEF5E6] text-[#9A5B06] hover:bg-[#FEF5E6]">
               <ShieldCheck className="h-3.5 w-3.5" />
@@ -162,7 +210,7 @@ export function AdminPage() {
             setEditingEvent(null);
             setFormOpen(true);
           }}
-          className="rounded-full bg-[#E0522E] px-5 text-white shadow-xs hover:bg-[#C94422]"
+          className="shrink-0 rounded-full bg-[#E0522E] px-5 text-white shadow-xs hover:bg-[#C94422]"
         >
           <Plus className="h-4 w-4" />
           Add New Event
@@ -177,7 +225,7 @@ export function AdminPage() {
                 Total Events
               </CardDescription>
               <CardTitle className="mt-1 text-2xl font-extrabold text-[#0E423D]">
-                {events.length}
+                {pagination.total}
               </CardTitle>
             </div>
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-[#0E5A53] shadow-2xs">
@@ -190,10 +238,10 @@ export function AdminPage() {
           <CardHeader className="flex flex-row items-center justify-between">
             <div>
               <CardDescription className="font-medium text-[#156936]">
-                Upcoming Events
+                Upcoming (Page)
               </CardDescription>
               <CardTitle className="mt-1 text-2xl font-extrabold text-[#0F4C27]">
-                {upcomingCount}
+                {upcomingOnPage}
               </CardTitle>
             </div>
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-[#15803D] shadow-2xs">
@@ -206,10 +254,10 @@ export function AdminPage() {
           <CardHeader className="flex flex-row items-center justify-between">
             <div>
               <CardDescription className="font-medium text-[#9A5B06]">
-                Open Seats
+                Open Seats (Page)
               </CardDescription>
               <CardTitle className="mt-1 text-2xl font-extrabold text-[#7A4704]">
-                {totalSeats}
+                {totalSeatsOnPage}
               </CardTitle>
             </div>
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-[#D98218] shadow-2xs">
@@ -222,10 +270,10 @@ export function AdminPage() {
           <CardHeader className="flex flex-row items-center justify-between">
             <div>
               <CardDescription className="font-medium text-[#B83B1D]">
-                Sold Out Upcoming
+                Sold Out (Page)
               </CardDescription>
               <CardTitle className="mt-1 text-2xl font-extrabold text-[#8E2B14]">
-                {soldOutCount}
+                {soldOutOnPage}
               </CardTitle>
             </div>
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-[#E0522E] shadow-2xs">
@@ -250,7 +298,7 @@ export function AdminPage() {
             All scheduled and past events registered in the system.
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="space-y-4">
           {loading ? (
             <div className="h-48 animate-pulse rounded-lg bg-[#F4F0E8]" />
           ) : events.length === 0 ? (
@@ -259,118 +307,203 @@ export function AdminPage() {
               your first event.
             </div>
           ) : (
-            <Table>
-              <TableHeader>
-                <TableRow className="bg-[#FAF8F5]">
-                  <TableHead>Code</TableHead>
-                  <TableHead>Event</TableHead>
-                  <TableHead>Venue</TableHead>
-                  <TableHead>Date & Time</TableHead>
-                  <TableHead>Price</TableHead>
-                  <TableHead>Seats</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {events.map((event) => {
-                  const started = isEventStarted(event.dateTime);
-                  const soldOut = event.seatsAvailable === 0;
+            <>
+              {/* Desktop Non-Scrolling Table */}
+              <div className="hidden lg:block">
+                <Table className="w-full table-fixed">
+                  <TableHeader>
+                    <TableRow className="bg-[#FAF8F5]">
+                      <TableHead className="w-[27%] whitespace-normal">
+                        Event
+                      </TableHead>
+                      <TableHead className="w-[25%] whitespace-normal">
+                        Venue & Schedule
+                      </TableHead>
+                      <TableHead className="w-[10%]">Price</TableHead>
+                      <TableHead className="w-[8%]">Seats</TableHead>
+                      <TableHead className="w-[11%]">Status</TableHead>
+                      <TableHead className="w-[19%] text-right">
+                        Actions
+                      </TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {events.map((event) => (
+                      <TableRow
+                        key={event.id}
+                        className="hover:bg-[#FAF8F5]/70"
+                      >
+                        <TableCell className="whitespace-normal">
+                          <div className="min-w-0 space-y-1.5">
+                            <p className="break-words font-semibold text-[#122625]">
+                              {event.name}
+                            </p>
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <Badge
+                                variant="outline"
+                                className={CATEGORY_STYLES[event.category]}
+                              >
+                                {CATEGORY_LABELS[event.category]}
+                              </Badge>
+                              <span className="rounded bg-[#F4F0E8] px-2 py-0.5 font-mono text-[11px] font-medium text-[#425251]">
+                                {event.eventCode}
+                              </span>
+                            </div>
+                          </div>
+                        </TableCell>
+                        <TableCell className="whitespace-normal text-[#4D5D5C]">
+                          <div className="min-w-0 space-y-1">
+                            <p className="break-words text-sm font-medium text-[#122625]">
+                              {event.venue}
+                            </p>
+                            <p className="text-xs text-[#5C6C6B]">
+                              {formatEventDateTime(event.dateTime)}
+                            </p>
+                          </div>
+                        </TableCell>
+                        <TableCell className="font-bold text-[#122625]">
+                          {formatCurrency(event.ticketPrice)}
+                        </TableCell>
+                        <TableCell className="font-semibold text-[#122625]">
+                          {event.seatsAvailable}
+                        </TableCell>
+                        <TableCell>{renderStatusBadge(event)}</TableCell>
+                        <TableCell className="text-right">
+                          <div className="inline-flex flex-wrap justify-end gap-1.5">
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="xs"
+                              className="border-[#B2E0E3] bg-[#EBF4F2] text-[#0E5A53] hover:bg-[#D7EBE7]"
+                              onClick={() => setSeatsTarget(event)}
+                            >
+                              <PlusCircle className="h-3.5 w-3.5" />
+                              Seats
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="xs"
+                              onClick={() => {
+                                setEditingEvent(event);
+                                setFormOpen(true);
+                              }}
+                            >
+                              <Pencil className="h-3.5 w-3.5" />
+                              Edit
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="destructive"
+                              size="xs"
+                              onClick={() => setDeleteTarget(event)}
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                              Delete
+                            </Button>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
 
-                  return (
-                    <TableRow key={event.id} className="hover:bg-[#FAF8F5]/70">
-                      <TableCell>
-                        <span className="rounded bg-[#F4F0E8] px-2 py-0.5 font-mono text-xs font-medium text-[#425251]">
-                          {event.eventCode}
-                        </span>
-                      </TableCell>
-                      <TableCell>
-                        <div className="space-y-1">
-                          <p className="font-semibold text-[#122625]">
-                            {event.name}
-                          </p>
+              {/* Mobile & Tablet Card Stack (Zero Horizontal Scroll) */}
+              <div className="space-y-3 lg:hidden">
+                {events.map((event) => (
+                  <div
+                    key={event.id}
+                    className="space-y-3 rounded-xl border border-[#E6DFD5] bg-[#FAF8F5]/60 p-4"
+                  >
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <div className="min-w-0 space-y-1">
+                        <div className="flex flex-wrap items-center gap-1.5">
                           <Badge
                             variant="outline"
                             className={CATEGORY_STYLES[event.category]}
                           >
                             {CATEGORY_LABELS[event.category]}
                           </Badge>
+                          <span className="rounded bg-[#EFEAE1] px-2 py-0.5 font-mono text-[11px] font-medium text-[#425251]">
+                            {event.eventCode}
+                          </span>
                         </div>
-                      </TableCell>
-                      <TableCell className="max-w-[200px] truncate text-[#4D5D5C]">
+                        <h3 className="break-words font-bold text-[#122625]">
+                          {event.name}
+                        </h3>
+                      </div>
+                      {renderStatusBadge(event)}
+                    </div>
+
+                    <div className="space-y-1 text-xs text-[#4D5D5C]">
+                      <p className="flex items-start gap-1.5 break-words">
+                        <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0E5A53]" />
                         {event.venue}
-                      </TableCell>
-                      <TableCell className="whitespace-nowrap text-[#4D5D5C]">
+                      </p>
+                      <p className="flex items-center gap-1.5">
+                        <CalendarClock className="h-3.5 w-3.5 shrink-0 text-[#D98218]" />
                         {formatEventDateTime(event.dateTime)}
-                      </TableCell>
-                      <TableCell className="font-bold text-[#122625]">
-                        {formatCurrency(event.ticketPrice)}
-                      </TableCell>
-                      <TableCell className="font-semibold text-[#122625]">
-                        {event.seatsAvailable}
-                      </TableCell>
-                      <TableCell>
-                        {started ? (
-                          <Badge
-                            variant="secondary"
-                            className="bg-[#E5E0D8] text-[#52605F]"
-                          >
-                            Past
-                          </Badge>
-                        ) : soldOut ? (
-                          <Badge variant="destructive">Sold Out</Badge>
-                        ) : (
-                          <Badge
-                            variant="outline"
-                            className="border-[#B4E4C6] bg-[#E8F7EE] font-semibold text-[#156936]"
-                          >
-                            On Sale
-                          </Badge>
-                        )}
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <div className="inline-flex items-center gap-1.5">
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="xs"
-                            className="border-[#B2E0E3] bg-[#EBF4F2] text-[#0E5A53] hover:bg-[#D7EBE7]"
-                            onClick={() => setSeatsTarget(event)}
-                          >
-                            <PlusCircle className="h-3.5 w-3.5" />
-                            Seats
-                          </Button>
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="xs"
-                            onClick={() => {
-                              setEditingEvent(event);
-                              setFormOpen(true);
-                            }}
-                          >
-                            <Pencil className="h-3.5 w-3.5" />
-                            Edit
-                          </Button>
-                          <Button
-                            type="button"
-                            variant="destructive"
-                            size="xs"
-                            onClick={() => setDeleteTarget(event)}
-                          >
-                            <Trash2 className="h-3.5 w-3.5" />
-                            Delete
-                          </Button>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
+                      </p>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E6DFD5] pt-3">
+                      <div className="flex items-center gap-4 text-sm">
+                        <span className="font-extrabold text-[#122625]">
+                          {formatCurrency(event.ticketPrice)}
+                        </span>
+                        <span className="text-xs font-semibold text-[#0E5A53]">
+                          {event.seatsAvailable} seats
+                        </span>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="xs"
+                          className="border-[#B2E0E3] bg-[#EBF4F2] text-[#0E5A53] hover:bg-[#D7EBE7]"
+                          onClick={() => setSeatsTarget(event)}
+                        >
+                          <PlusCircle className="h-3.5 w-3.5" />
+                          Seats
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="xs"
+                          onClick={() => {
+                            setEditingEvent(event);
+                            setFormOpen(true);
+                          }}
+                        >
+                          <Pencil className="h-3.5 w-3.5" />
+                          Edit
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="destructive"
+                          size="xs"
+                          onClick={() => setDeleteTarget(event)}
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                          Delete
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </>
           )}
         </CardContent>
       </Card>
+
+      <PaginationControls
+        pagination={pagination}
+        onPageChange={setPage}
+        itemLabel="events"
+      />
 
       <EventFormDialog
         open={formOpen}

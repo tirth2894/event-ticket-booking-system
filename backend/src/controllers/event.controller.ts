@@ -9,7 +9,10 @@ import {
   searchEvents,
   updateEvent,
 } from '../services/event.service';
-import { SearchEventsQuery } from '../validators/event.validator';
+import {
+  ListEventsQuery,
+  SearchEventsQuery,
+} from '../validators/event.validator';
 
 export const handleCreateEvent = asyncHandler(
   async (req: Request, res: Response) => {
@@ -22,11 +25,18 @@ export const handleCreateEvent = asyncHandler(
 );
 
 export const handleGetUpcomingEvents = asyncHandler(
-  async (_req: Request, res: Response) => {
-    const events = await getUpcomingEvents();
+  async (req: Request, res: Response) => {
+    const query = (res.locals.query ?? {}) as ListEventsQuery;
+    const includePast =
+      query.includePast === 'true' && req.user?.role === 'admin';
+    const { items, pagination } = await getUpcomingEvents(includePast, {
+      page: query.page,
+      limit: query.limit,
+    });
     res.status(200).json({
       success: true,
-      data: events,
+      data: items,
+      ...(pagination ? { pagination } : {}),
     });
   },
 );
@@ -34,10 +44,11 @@ export const handleGetUpcomingEvents = asyncHandler(
 export const handleSearchEvents = asyncHandler(
   async (_req: Request, res: Response) => {
     const query = (res.locals.query ?? {}) as SearchEventsQuery;
-    const events = await searchEvents(query);
+    const { items, pagination } = await searchEvents(query);
     res.status(200).json({
       success: true,
-      data: events,
+      data: items,
+      ...(pagination ? { pagination } : {}),
     });
   },
 );

@@ -46,8 +46,8 @@ export type BookingStatus = 'confirmed' | 'cancelled';
 
 export interface BookingItem {
   id: string;
-  userId: string;
-  event: EventItem;
+  user: string;
+  event: EventItem | null;
   tickets: number;
   totalPrice: number;
   bookedAt: string;
@@ -69,4 +69,16 @@ export interface RegisterPayload {
 export interface AuthResponse {
   user: User;
   token: string;
+}
+
+export interface PaginationMeta {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+}
+
+export interface PaginatedResponse<T> {
+  items: T[];
+  pagination: PaginationMeta;
 }

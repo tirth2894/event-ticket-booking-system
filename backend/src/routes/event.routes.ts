@@ -18,6 +18,7 @@ import { bookTicketsSchema } from '../validators/booking.validator';
 import {
   addSeatsSchema,
   createEventSchema,
+  listEventsQuerySchema,
   searchEventsQuerySchema,
   updateEventSchema,
 } from '../validators/event.validator';
@@ -26,7 +27,7 @@ const router = Router();
 
 router.use(authenticate);
 
-router.get('/', handleGetUpcomingEvents);
+router.get('/', validateQuery(listEventsQuerySchema), handleGetUpcomingEvents);
 router.get(
   '/search',
   validateQuery(searchEventsQuerySchema),

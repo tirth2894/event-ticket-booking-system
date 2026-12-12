@@ -9,6 +9,7 @@ import {
   Ticket,
   Wallet,
 } from 'lucide-react';
+import { PaginationControls } from '@/components/PaginationControls';
 import { StatusAlert } from '@/components/StatusAlert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -36,13 +37,25 @@ import {
   isEventStarted,
 } from '@/lib/formatters';
 import { cn } from '@/lib/utils';
-import { mockBookingService } from '@/services/mockService';
-import { BookingItem } from '@/types';
+import { bookingService } from '@/services/bookingService';
+import { BookingItem, PaginationMeta } from '@/types';
+
+const BOOKINGS_PER_PAGE = 5;
+
+const DEFAULT_PAGINATION: PaginationMeta = {
+  page: 1,
+  limit: BOOKINGS_PER_PAGE,
+  total: 0,
+  totalPages: 1,
+};
 
 export function MyBookingsPage() {
   const { user } = useAuth();
 
   const [bookings, setBookings] = useState<BookingItem[]>([]);
+  const [pagination, setPagination] =
+    useState<PaginationMeta>(DEFAULT_PAGINATION);
+  const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [cancelTarget, setCancelTarget] = useState<BookingItem | null>(null);
   const [cancelling, setCancelling] = useState(false);
@@ -51,38 +64,46 @@ export function MyBookingsPage() {
     message: string;
   } | null>(null);
 
-  const loadBookings = useCallback(async () => {
-    if (!user) return;
-    setLoading(true);
-    try {
-      const data = await mockBookingService.getMyBookings(user.id);
-      setBookings(data);
-    } catch (err) {
-      setFeedback({
-        variant: 'error',
-        message:
-          err instanceof Error ? err.message : 'Failed to load bookings.',
-      });
-    } finally {
-      setLoading(false);
-    }
-  }, [user]);
+  const loadBookings = useCallback(
+    async (targetPage: number) => {
+      if (!user) return;
+      setLoading(true);
+      try {
+        const result = await bookingService.getMyBookingsPaginated(
+          targetPage,
+          BOOKINGS_PER_PAGE,
+        );
+        setBookings(result.items);
+        setPagination(result.pagination);
+      } catch (err) {
+        setFeedback({
+          variant: 'error',
+          message:
+            err instanceof Error ? err.message : 'Failed to load bookings.',
+        });
+      } finally {
+        setLoading(false);
+      }
+    },
+    [user],
+  );
 
   useEffect(() => {
-    void loadBookings();
-  }, [loadBookings]);
+    void loadBookings(page);
+  }, [page, loadBookings]);
 
   const handleConfirmCancel = async () => {
-    if (!user || !cancelTarget) return;
+    if (!cancelTarget) return;
     setCancelling(true);
     try {
-      await mockBookingService.cancelBooking(user.id, cancelTarget.id);
+      await bookingService.cancelBooking(cancelTarget.id);
+      const eventName = cancelTarget.event?.name ?? 'this event';
       setFeedback({
         variant: 'success',
-        message: `Cancelled ${cancelTarget.tickets} ticket(s) for "${cancelTarget.event.name}". Seats have been returned.`,
+        message: `Cancelled ${cancelTarget.tickets} ticket(s) for "${eventName}". Seats have been returned.`,
       });
       setCancelTarget(null);
-      await loadBookings();
+      await loadBookings(page);
     } catch (err) {
       setFeedback({
         variant: 'error',
@@ -95,17 +116,16 @@ export function MyBookingsPage() {
     }
   };
 
-  const confirmedBookings = bookings.filter((b) => b.status === 'confirmed');
-  const cancelledCount = bookings.length - confirmedBookings.length;
-  const totalConfirmedSpend = confirmedBookings.reduce(
+  const confirmedOnPage = bookings.filter((b) => b.status === 'confirmed');
+  const totalConfirmedSpendOnPage = confirmedOnPage.reduce(
     (sum, b) => sum + b.totalPrice,
     0,
   );
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
+    <div className="mx-auto w-full max-w-5xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
       <div className="flex flex-col justify-between gap-4 rounded-2xl border border-[#E6DFD5] bg-white p-6 shadow-xs sm:flex-row sm:items-center">
-        <div>
+        <div className="min-w-0">
           <h1 className="text-2xl font-extrabold tracking-tight text-[#122625] sm:text-3xl">
             My Ticket Passes
           </h1>
@@ -116,7 +136,7 @@ export function MyBookingsPage() {
         </div>
         <Button
           render={<Link to="/" />}
-          className="rounded-full bg-[#0E5A53] px-5 text-white hover:bg-[#0A4640]"
+          className="shrink-0 rounded-full bg-[#0E5A53] px-5 text-white hover:bg-[#0A4640]"
         >
           <Ticket className="h-4 w-4" />
           Browse Upcoming Events
@@ -124,17 +144,30 @@ export function MyBookingsPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <Card
-          size="sm"
-          className="border-[#B4E4C6] bg-[#E8F7EE]/65"
-        >
+        <Card size="sm" className="border-[#E6DFD5] bg-white">
+          <CardHeader className="flex flex-row items-center justify-between">
+            <div>
+              <CardDescription className="font-medium text-[#5C6C6B]">
+                Total Bookings
+              </CardDescription>
+              <CardTitle className="mt-1 text-2xl font-extrabold text-[#122625]">
+                {pagination.total}
+              </CardTitle>
+            </div>
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F4F0E8] text-[#0E5A53]">
+              <Receipt className="h-5 w-5" />
+            </span>
+          </CardHeader>
+        </Card>
+
+        <Card size="sm" className="border-[#B4E4C6] bg-[#E8F7EE]/65">
           <CardHeader className="flex flex-row items-center justify-between">
             <div>
               <CardDescription className="font-medium text-[#156936]">
-                Confirmed Passes
+                Confirmed (This Page)
               </CardDescription>
               <CardTitle className="mt-1 text-2xl font-extrabold text-[#0F4C27]">
-                {confirmedBookings.length}
+                {confirmedOnPage.length}
               </CardTitle>
             </div>
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-[#15803D] shadow-2xs">
@@ -143,30 +176,14 @@ export function MyBookingsPage() {
           </CardHeader>
         </Card>
 
-        <Card size="sm" className="border-[#E6DFD5] bg-white">
-          <CardHeader className="flex flex-row items-center justify-between">
-            <div>
-              <CardDescription className="font-medium text-[#5C6C6B]">
-                Cancelled Passes
-              </CardDescription>
-              <CardTitle className="mt-1 text-2xl font-extrabold text-[#122625]">
-                {cancelledCount}
-              </CardTitle>
-            </div>
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F4F0E8] text-[#5C6C6B]">
-              <Ban className="h-5 w-5" />
-            </span>
-          </CardHeader>
-        </Card>
-
         <Card size="sm" className="border-[#F6D69B] bg-[#FEF5E6]/75">
           <CardHeader className="flex flex-row items-center justify-between">
             <div>
               <CardDescription className="font-medium text-[#9A5B06]">
-                Active Ticket Value
+                Active Value (Page)
               </CardDescription>
               <CardTitle className="mt-1 text-2xl font-extrabold text-[#7A4704]">
-                {formatCurrency(totalConfirmedSpend)}
+                {formatCurrency(totalConfirmedSpendOnPage)}
               </CardTitle>
             </div>
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-[#D98218] shadow-2xs">
@@ -194,7 +211,7 @@ export function MyBookingsPage() {
           ))}
         </div>
       ) : bookings.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[#D6CEC2] bg-white py-16 text-center">
+        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[#D6CEC2] bg-white px-4 py-16 text-center">
           <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#FFF0EB] text-[#E0522E]">
             <Receipt className="h-6 w-6" />
           </span>
@@ -216,7 +233,10 @@ export function MyBookingsPage() {
       ) : (
         <div className="space-y-4">
           {bookings.map((booking) => {
-            const started = isEventStarted(booking.event.dateTime);
+            const linkedEvent = booking.event;
+            const started = linkedEvent
+              ? isEventStarted(linkedEvent.dateTime)
+              : false;
             const canCancel = booking.status === 'confirmed' && !started;
             const isConfirmed = booking.status === 'confirmed';
 
@@ -231,14 +251,16 @@ export function MyBookingsPage() {
                 )}
               >
                 <CardContent className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-                  <div className="space-y-2.5">
+                  <div className="min-w-0 space-y-2.5">
                     <div className="flex flex-wrap items-center gap-2">
-                      <Badge
-                        variant="outline"
-                        className={CATEGORY_STYLES[booking.event.category]}
-                      >
-                        {CATEGORY_LABELS[booking.event.category]}
-                      </Badge>
+                      {linkedEvent && (
+                        <Badge
+                          variant="outline"
+                          className={CATEGORY_STYLES[linkedEvent.category]}
+                        >
+                          {CATEGORY_LABELS[linkedEvent.category]}
+                        </Badge>
+                      )}
                       <Badge
                         className={
                           isConfirmed
@@ -248,32 +270,36 @@ export function MyBookingsPage() {
                       >
                         {isConfirmed ? 'Confirmed' : 'Cancelled'}
                       </Badge>
-                      <span className="rounded bg-[#F4F0E8] px-2 py-0.5 font-mono text-[11px] font-medium text-[#52605F]">
-                        {booking.event.eventCode}
-                      </span>
+                      {linkedEvent && (
+                        <span className="rounded bg-[#F4F0E8] px-2 py-0.5 font-mono text-[11px] font-medium text-[#52605F]">
+                          {linkedEvent.eventCode}
+                        </span>
+                      )}
                     </div>
 
-                    <h2 className="text-lg font-bold text-[#122625]">
-                      {booking.event.name}
+                    <h2 className="break-words text-lg font-bold text-[#122625]">
+                      {linkedEvent ? linkedEvent.name : 'Event Removed'}
                     </h2>
 
-                    <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-[#4D5D5C]">
-                      <span className="inline-flex items-center gap-1.5">
-                        <MapPin className="h-4 w-4 text-[#0E5A53]" />
-                        {booking.event.venue}
-                      </span>
-                      <span className="inline-flex items-center gap-1.5">
-                        <CalendarClock className="h-4 w-4 text-[#D98218]" />
-                        {formatEventDateTime(booking.event.dateTime)}
-                      </span>
-                    </div>
+                    {linkedEvent && (
+                      <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-[#4D5D5C]">
+                        <span className="inline-flex items-center gap-1.5 break-words">
+                          <MapPin className="h-4 w-4 shrink-0 text-[#0E5A53]" />
+                          {linkedEvent.venue}
+                        </span>
+                        <span className="inline-flex items-center gap-1.5">
+                          <CalendarClock className="h-4 w-4 shrink-0 text-[#D98218]" />
+                          {formatEventDateTime(linkedEvent.dateTime)}
+                        </span>
+                      </div>
+                    )}
 
                     <p className="text-xs text-[#6B7A79]">
                       Booked on {formatEventDateTime(booking.bookedAt)}
                     </p>
                   </div>
 
-                  <div className="flex flex-row items-center justify-between gap-4 border-t border-dashed border-[#E2DBD0] pt-3 sm:flex-col sm:items-end sm:border-t-0 sm:border-l sm:pt-0 sm:pl-6">
+                  <div className="flex shrink-0 flex-row items-center justify-between gap-4 border-t border-dashed border-[#E2DBD0] pt-3 sm:flex-col sm:items-end sm:border-t-0 sm:border-l sm:pt-0 sm:pl-6">
                     <div className="sm:text-right">
                       <p className="text-xs font-semibold tracking-wide text-[#0E5A53] uppercase">
                         {booking.tickets}{' '}
@@ -305,6 +331,12 @@ export function MyBookingsPage() {
               </Card>
             );
           })}
+
+          <PaginationControls
+            pagination={pagination}
+            onPageChange={setPage}
+            itemLabel="bookings"
+          />
         </div>
       )}
 
@@ -320,8 +352,8 @@ export function MyBookingsPage() {
             <DialogDescription>
               Are you sure you want to cancel your{' '}
               <strong>{cancelTarget?.tickets}</strong> ticket(s) for{' '}
-              <strong>{cancelTarget?.event.name}</strong>? Your seats will be
-              released back to availability.
+              <strong>{cancelTarget?.event?.name ?? 'this event'}</strong>? Your
+              seats will be released back to availability.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>

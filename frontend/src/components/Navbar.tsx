@@ -10,7 +10,6 @@ import {
   UserCheck,
   X,
 } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/context/AuthContext';
 import { cn } from '@/lib/utils';
@@ -71,13 +70,6 @@ export function Navbar() {
         </div>
 
         <div className="hidden items-center gap-3 md:flex">
-          <Badge
-            variant="outline"
-            className="border-[#F3C8A8] bg-[#FEF4EA] text-xs font-medium text-[#9A5B06]"
-          >
-            UI Preview
-          </Badge>
-
           {isAuthenticated && user ? (
             <div className="flex items-center gap-3 rounded-full border border-[#E6DFD5] bg-white py-1 pr-1.5 pl-3 shadow-2xs">
               <div className="flex items-center gap-2">

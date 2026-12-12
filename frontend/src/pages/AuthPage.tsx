@@ -5,7 +5,6 @@ import {
   ShieldCheck,
   Sparkles,
   Ticket,
-  User,
 } from 'lucide-react';
 import { StatusAlert } from '@/components/StatusAlert';
 import { Badge } from '@/components/ui/badge';
@@ -21,7 +20,6 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useAuth } from '@/context/AuthContext';
-import { DEMO_USERS } from '@/services/mockData';
 
 export function AuthPage() {
   const { login, register } = useAuth();
@@ -106,25 +104,6 @@ export function AuthPage() {
     }
   };
 
-  const handleDemoSignIn = async (role: 'user' | 'admin') => {
-    const demoAccount = DEMO_USERS.find((u) => u.role === role);
-    if (!demoAccount) return;
-
-    setError(null);
-    setSubmitting(true);
-    try {
-      await login({
-        email: demoAccount.email,
-        password: demoAccount.password,
-      });
-      navigate(role === 'admin' ? '/admin' : '/', { replace: true });
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Demo sign-in failed.');
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
   return (
     <div className="mx-auto flex min-h-[calc(100vh-4rem)] max-w-6xl items-center justify-center px-4 py-10 sm:px-6">
       <div className="grid w-full overflow-hidden rounded-3xl border border-[#E6DFD5] bg-white shadow-lg lg:grid-cols-[1.08fr_1fr]">
@@ -166,34 +145,15 @@ export function AuthPage() {
           </div>
 
           <div className="rounded-2xl border border-white/20 bg-[#0A312D]/85 p-4">
-            <p className="text-xs font-semibold tracking-wide text-[#FCD37D] uppercase">
-              Quick Demo Access (UI Preview)
-            </p>
-            <p className="mt-1 text-xs text-[#B6D5D1]">
-              Explore member booking or admin event management in one click.
-            </p>
-            <div className="mt-3 flex flex-wrap gap-2.5">
-              <Button
-                type="button"
-                size="sm"
-                disabled={submitting}
-                onClick={() => handleDemoSignIn('user')}
-                className="rounded-full bg-[#E0522E] text-white hover:bg-[#C94422]"
-              >
-                <User className="h-4 w-4" />
-                Demo Member
-              </Button>
-              <Button
-                type="button"
-                size="sm"
-                disabled={submitting}
-                onClick={() => handleDemoSignIn('admin')}
-                className="rounded-full bg-[#D98218] text-white hover:bg-[#B86C11]"
-              >
-                <ShieldCheck className="h-4 w-4" />
-                Demo Admin
-              </Button>
+            <div className="flex items-center gap-2 text-xs font-semibold tracking-wide text-[#FCD37D] uppercase">
+              <ShieldCheck className="h-4 w-4" />
+              Protected Ticket Box Office
             </div>
+            <p className="mt-1.5 text-xs leading-relaxed text-[#B6D5D1]">
+              Create a member account in seconds to browse live events and
+              manage reservations. Administrator accounts sign in directly with
+              credentials provisioned by your system admin.
+            </p>
           </div>
         </section>
 
@@ -255,7 +215,7 @@ export function AuthPage() {
                     <Input
                       id="login-email"
                       type="email"
-                      placeholder="alice@example.com"
+                      placeholder="you@example.com"
                       autoComplete="email"
                       value={loginEmail}
                       onChange={(e) => setLoginEmail(e.target.value)}

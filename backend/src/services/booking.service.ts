@@ -1,6 +1,13 @@
 import { AppError } from '../middlewares/errorHandler';
 import { Booking } from '../models/Booking';
 import { Event } from '../models/Event';
+import {
+  buildPaginationMeta,
+  PaginationParams,
+} from '../validators/pagination.validator';
+
+const POPULATED_EVENT_FIELDS =
+  'eventCode name venue city state country category dateTime ticketPrice seatsAvailable';
 
 /**
  * Atomically reserves seats for an upcoming event and records the booking with price snapshot.
@@ -51,6 +58,7 @@ export async function bookEventTickets(
       status: 'confirmed',
     });
 
+    await booking.populate('event', POPULATED_EVENT_FIELDS);
     return booking.toJSON();
   } catch (error) {
     await Event.findByIdAndUpdate(eventId, {
@@ -61,17 +69,39 @@ export async function bookEventTickets(
 }
 
 /**
- * Retrieves all bookings belonging strictly to the authenticated user.
+ * Retrieves bookings belonging strictly to the authenticated user, with optional pagination.
  */
-export async function getUserBookings(userId: string) {
-  const bookings = await Booking.find({ user: userId })
-    .populate(
-      'event',
-      'eventCode name venue category dateTime ticketPrice seatsAvailable',
-    )
+export async function getUserBookings(
+  userId: string,
+  { page, limit }: PaginationParams = {},
+) {
+  const filter = { user: userId };
+
+  if (page !== undefined || limit !== undefined) {
+    const currentPage = page ?? 1;
+    const currentLimit = limit ?? 10;
+    const [bookings, total] = await Promise.all([
+      Booking.find(filter)
+        .populate('event', POPULATED_EVENT_FIELDS)
+        .sort({ bookedAt: -1 })
+        .skip((currentPage - 1) * currentLimit)
+        .limit(currentLimit),
+      Booking.countDocuments(filter),
+    ]);
+
+    return {
+      items: bookings.map((booking) => booking.toJSON()),
+      pagination: buildPaginationMeta(currentPage, currentLimit, total),
+    };
+  }
+
+  const bookings = await Booking.find(filter)
+    .populate('event', POPULATED_EVENT_FIELDS)
     .sort({ bookedAt: -1 });
 
-  return bookings.map((booking) => booking.toJSON());
+  return {
+    items: bookings.map((booking) => booking.toJSON()),
+  };
 }
 
 /**
@@ -118,5 +148,6 @@ export async function cancelUserBooking(userId: string, bookingId: string) {
     });
   }
 
+  await cancelledBooking.populate('event', POPULATED_EVENT_FIELDS);
   return cancelledBooking.toJSON();
 }

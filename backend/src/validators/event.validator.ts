@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { EVENT_CATEGORIES } from '../models/Event';
+import { paginationQuerySchema } from './pagination.validator';
 
 const isoDateSchema = z
   .string({ required_error: 'Date and time is required' })
@@ -24,6 +25,21 @@ export const createEventSchema = z
       .trim()
       .min(2, 'Venue must be at least 2 characters')
       .max(150),
+    city: z
+      .string({ required_error: 'City is required' })
+      .trim()
+      .min(2, 'City must be at least 2 characters')
+      .max(100),
+    state: z
+      .string({ required_error: 'State is required' })
+      .trim()
+      .min(2, 'State must be at least 2 characters')
+      .max(100),
+    country: z
+      .string({ required_error: 'Country is required' })
+      .trim()
+      .min(2, 'Country must be at least 2 characters')
+      .max(100),
     category: z.enum(EVENT_CATEGORIES, {
       errorMap: () => ({
         message: `Category must be one of: ${EVENT_CATEGORIES.join(', ')}`,
@@ -55,23 +71,35 @@ export const addSeatsSchema = z
   })
   .strict();
 
-export const searchEventsQuerySchema = z.object({
-  name: z.string().trim().max(100).optional(),
-  venue: z.string().trim().max(100).optional(),
-  category: z.enum(EVENT_CATEGORIES).optional(),
-  startDate: z
-    .string()
-    .refine((val) => !Number.isNaN(Date.parse(val)), 'Invalid startDate')
-    .optional(),
-  endDate: z
-    .string()
-    .refine((val) => !Number.isNaN(Date.parse(val)), 'Invalid endDate')
-    .optional(),
-  minPrice: z.coerce.number().finite().min(0).optional(),
-  maxPrice: z.coerce.number().finite().min(0).optional(),
-});
+export const listEventsQuerySchema = z
+  .object({
+    includePast: z.enum(['true', 'false']).optional(),
+  })
+  .merge(paginationQuerySchema);
+
+export const searchEventsQuerySchema = z
+  .object({
+    name: z.string().trim().max(100).optional(),
+    venue: z.string().trim().max(100).optional(),
+    city: z.string().trim().max(100).optional(),
+    state: z.string().trim().max(100).optional(),
+    country: z.string().trim().max(100).optional(),
+    category: z.enum(EVENT_CATEGORIES).optional(),
+    startDate: z
+      .string()
+      .refine((val) => !Number.isNaN(Date.parse(val)), 'Invalid startDate')
+      .optional(),
+    endDate: z
+      .string()
+      .refine((val) => !Number.isNaN(Date.parse(val)), 'Invalid endDate')
+      .optional(),
+    minPrice: z.coerce.number().finite().min(0).optional(),
+    maxPrice: z.coerce.number().finite().min(0).optional(),
+  })
+  .merge(paginationQuerySchema);
 
 export type CreateEventInput = z.infer<typeof createEventSchema>;
 export type UpdateEventInput = z.infer<typeof updateEventSchema>;
 export type AddSeatsInput = z.infer<typeof addSeatsSchema>;
+export type ListEventsQuery = z.infer<typeof listEventsQuerySchema>;
 export type SearchEventsQuery = z.infer<typeof searchEventsQuerySchema>;
