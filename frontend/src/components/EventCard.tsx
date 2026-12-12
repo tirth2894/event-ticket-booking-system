@@ -24,6 +24,7 @@ import {
   CATEGORY_STYLES,
   formatCurrency,
   formatEventDateTime,
+  formatEventLocation,
   isEventStarted,
 } from '@/lib/formatters';
 import { cn } from '@/lib/utils';
@@ -89,7 +90,14 @@ export function EventCard({ event, onBook }: EventCardProps) {
         <CardContent className="mt-3 space-y-2.5 text-sm text-[#4D5D5C]">
           <div className="flex items-start gap-2.5">
             <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#0E5A53]" />
-            <span className="line-clamp-2">{event.venue}</span>
+            <div className="min-w-0">
+              <p className="line-clamp-1 font-medium text-[#122625]">
+                {event.venue}
+              </p>
+              <p className="line-clamp-1 text-xs text-[#6B7A79]">
+                {formatEventLocation(event)}
+              </p>
+            </div>
           </div>
 
           <div className="flex items-center gap-2.5">

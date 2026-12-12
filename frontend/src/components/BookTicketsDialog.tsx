@@ -12,7 +12,11 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { formatCurrency, formatEventDateTime } from '@/lib/formatters';
+import {
+  formatCurrency,
+  formatEventDateTime,
+  formatEventLocation,
+} from '@/lib/formatters';
 import { EventItem } from '@/types';
 
 interface BookTicketsDialogProps {
@@ -97,6 +101,12 @@ export function BookTicketsDialog({
               <span className="text-[#5C6C6B]">Venue</span>
               <span className="text-right font-medium text-[#122625]">
                 {event.venue}
+              </span>
+            </div>
+            <div className="mt-1.5 flex justify-between gap-2">
+              <span className="text-[#5C6C6B]">Location</span>
+              <span className="text-right font-medium text-[#122625]">
+                {formatEventLocation(event)}
               </span>
             </div>
             <div className="mt-1.5 flex justify-between">

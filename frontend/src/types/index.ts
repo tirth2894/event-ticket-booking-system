@@ -14,6 +14,9 @@ export interface EventItem {
   eventCode: string;
   name: string;
   venue: string;
+  city: string;
+  state: string;
+  country: string;
   category: EventCategory;
   dateTime: string;
   ticketPrice: number;
@@ -23,6 +26,9 @@ export interface EventItem {
 export interface EventSearchFilters {
   name?: string;
   venue?: string;
+  city?: string;
+  state?: string;
+  country?: string;
   category?: EventCategory | 'all';
   startDate?: string;
   endDate?: string;
@@ -34,6 +40,9 @@ export interface CreateEventPayload {
   eventCode: string;
   name: string;
   venue: string;
+  city: string;
+  state: string;
+  country: string;
   category: EventCategory;
   dateTime: string;
   ticketPrice: number;

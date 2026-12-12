@@ -1,9 +1,11 @@
 import { RotateCcw, Search, SlidersHorizontal } from 'lucide-react';
+import { SearchableSelect } from '@/components/SearchableSelect';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { CATEGORY_LABELS } from '@/lib/formatters';
+import { ALL_COUNTRIES, getStatesForCountry } from '@/lib/locations';
 import { cn } from '@/lib/utils';
 import { EventCategory, EventSearchFilters } from '@/types';
 
@@ -57,6 +59,9 @@ export function EventFilters({ filters, onChange, onReset }: EventFiltersProps) 
   const hasActiveFilters = Boolean(
     filters.name ||
       filters.venue ||
+      filters.city ||
+      filters.state ||
+      filters.country ||
       (filters.category && filters.category !== 'all') ||
       filters.startDate ||
       filters.endDate ||
@@ -105,17 +110,17 @@ export function EventFilters({ filters, onChange, onReset }: EventFiltersProps) 
 
         <div className="flex items-center gap-2 border-t border-[#F0EAE0] pt-3 text-xs font-semibold tracking-wide text-[#5C6C6B] uppercase">
           <SlidersHorizontal className="h-3.5 w-3.5 text-[#0E5A53]" />
-          Refine by Venue, Date & Price
+          Refine by Location, Date & Price
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
-          <div className="space-y-1.5 lg:col-span-2">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="space-y-1.5">
             <Label htmlFor="filter-name">Event Name</Label>
             <div className="relative">
               <Search className="pointer-events-none absolute top-1/2 left-2.5 h-4 w-4 -translate-y-1/2 text-[#0E5A53]" />
               <Input
                 id="filter-name"
-                placeholder="Search concerts, summits, matches..."
+                placeholder="Search concerts, summits..."
                 className="bg-[#FAF8F5] pl-8"
                 value={filters.name ?? ''}
                 onChange={(e) => updateField('name', e.target.value)}
@@ -124,13 +129,66 @@ export function EventFilters({ filters, onChange, onReset }: EventFiltersProps) 
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="filter-venue">Venue / City</Label>
+            <Label htmlFor="filter-venue">Venue</Label>
             <Input
               id="filter-venue"
-              placeholder="New York, Boston..."
+              placeholder="Arena, hall, stadium..."
               className="bg-[#FAF8F5]"
               value={filters.venue ?? ''}
               onChange={(e) => updateField('venue', e.target.value)}
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="filter-country">Country</Label>
+            <SearchableSelect
+              id="filter-country"
+              value={filters.country ?? ''}
+              onChange={(nextCountry) => {
+                const validStates = getStatesForCountry(nextCountry);
+                const keepState =
+                  filters.state &&
+                  validStates.some(
+                    (s) => s.toLowerCase() === filters.state?.toLowerCase(),
+                  );
+                onChange({
+                  ...filters,
+                  country: nextCountry,
+                  state: keepState ? filters.state : '',
+                });
+              }}
+              options={ALL_COUNTRIES}
+              placeholder="All countries"
+              searchPlaceholder="Search country..."
+              clearable
+              triggerClassName="bg-[#FAF8F5]"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="filter-state">State</Label>
+            <SearchableSelect
+              id="filter-state"
+              value={filters.state ?? ''}
+              onChange={(val) => updateField('state', val)}
+              options={getStatesForCountry(filters.country)}
+              placeholder="All states"
+              searchPlaceholder="Search state..."
+              clearable
+              triggerClassName="bg-[#FAF8F5]"
+            />
+          </div>
+        </div>
+
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="space-y-1.5">
+            <Label htmlFor="filter-city">City</Label>
+            <Input
+              id="filter-city"
+              placeholder="New York, Austin..."
+              className="bg-[#FAF8F5]"
+              value={filters.city ?? ''}
+              onChange={(e) => updateField('city', e.target.value)}
             />
           </div>
 
@@ -156,31 +214,30 @@ export function EventFilters({ filters, onChange, onReset }: EventFiltersProps) 
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-2">
-            <div className="space-y-1.5">
-              <Label htmlFor="filter-min-price">Min $</Label>
-              <Input
-                id="filter-min-price"
-                type="number"
-                min={0}
-                placeholder="0"
-                className="bg-[#FAF8F5]"
-                value={filters.minPrice ?? ''}
-                onChange={(e) => updateField('minPrice', e.target.value)}
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="filter-max-price">Max $</Label>
-              <Input
-                id="filter-max-price"
-                type="number"
-                min={0}
-                placeholder="500"
-                className="bg-[#FAF8F5]"
-                value={filters.maxPrice ?? ''}
-                onChange={(e) => updateField('maxPrice', e.target.value)}
-              />
-            </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="filter-min-price">Min Price ($)</Label>
+            <Input
+              id="filter-min-price"
+              type="number"
+              min={0}
+              placeholder="0"
+              className="bg-[#FAF8F5]"
+              value={filters.minPrice ?? ''}
+              onChange={(e) => updateField('minPrice', e.target.value)}
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="filter-max-price">Max Price ($)</Label>
+            <Input
+              id="filter-max-price"
+              type="number"
+              min={0}
+              placeholder="500"
+              className="bg-[#FAF8F5]"
+              value={filters.maxPrice ?? ''}
+              onChange={(e) => updateField('maxPrice', e.target.value)}
+            />
           </div>
         </div>
       </CardContent>

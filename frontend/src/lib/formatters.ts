@@ -22,6 +22,17 @@ export function formatEventDateTime(isoDate: string): string {
   }).format(date);
 }
 
+export function formatEventLocation(location: {
+  city?: string;
+  state?: string;
+  country?: string;
+}): string {
+  return [location.city, location.state, location.country]
+    .map((part) => part?.trim())
+    .filter(Boolean)
+    .join(', ');
+}
+
 export function isEventStarted(isoDate: string): boolean {
   return new Date(isoDate).getTime() <= Date.now();
 }

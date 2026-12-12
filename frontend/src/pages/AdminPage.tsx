@@ -45,6 +45,7 @@ import {
   CATEGORY_STYLES,
   formatCurrency,
   formatEventDateTime,
+  formatEventLocation,
   isEventStarted,
 } from '@/lib/formatters';
 import { bookingService } from '@/services/bookingService';
@@ -356,7 +357,10 @@ export function AdminPage() {
                             <p className="break-words text-sm font-medium text-[#122625]">
                               {event.venue}
                             </p>
-                            <p className="text-xs text-[#5C6C6B]">
+                            <p className="break-words text-xs text-[#5C6C6B]">
+                              {formatEventLocation(event)}
+                            </p>
+                            <p className="text-xs text-[#6B7A79]">
                               {formatEventDateTime(event.dateTime)}
                             </p>
                           </div>
@@ -439,7 +443,11 @@ export function AdminPage() {
                     <div className="space-y-1 text-xs text-[#4D5D5C]">
                       <p className="flex items-start gap-1.5 break-words">
                         <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0E5A53]" />
-                        {event.venue}
+                        <span>
+                          {[event.venue, formatEventLocation(event)]
+                            .filter(Boolean)
+                            .join(' • ')}
+                        </span>
                       </p>
                       <p className="flex items-center gap-1.5">
                         <CalendarClock className="h-3.5 w-3.5 shrink-0 text-[#D98218]" />

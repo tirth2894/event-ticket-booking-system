@@ -32,6 +32,15 @@ function buildSearchParams(
   if (filters.venue?.trim()) {
     params.venue = filters.venue.trim();
   }
+  if (filters.city?.trim()) {
+    params.city = filters.city.trim();
+  }
+  if (filters.state?.trim()) {
+    params.state = filters.state.trim();
+  }
+  if (filters.country?.trim()) {
+    params.country = filters.country.trim();
+  }
   if (filters.category && filters.category !== 'all') {
     params.category = filters.category;
   }

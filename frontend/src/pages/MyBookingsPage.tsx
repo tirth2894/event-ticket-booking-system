@@ -34,6 +34,7 @@ import {
   CATEGORY_STYLES,
   formatCurrency,
   formatEventDateTime,
+  formatEventLocation,
   isEventStarted,
 } from '@/lib/formatters';
 import { cn } from '@/lib/utils';
@@ -285,7 +286,9 @@ export function MyBookingsPage() {
                       <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-[#4D5D5C]">
                         <span className="inline-flex items-center gap-1.5 break-words">
                           <MapPin className="h-4 w-4 shrink-0 text-[#0E5A53]" />
-                          {linkedEvent.venue}
+                          {[linkedEvent.venue, formatEventLocation(linkedEvent)]
+                            .filter(Boolean)
+                            .join(' • ')}
                         </span>
                         <span className="inline-flex items-center gap-1.5">
                           <CalendarClock className="h-4 w-4 shrink-0 text-[#D98218]" />

@@ -22,6 +22,9 @@ const EVENTS_PER_PAGE = 6;
 const DEFAULT_FILTERS: EventSearchFilters = {
   name: '',
   venue: '',
+  city: '',
+  state: '',
+  country: '',
   category: 'all',
   startDate: '',
   endDate: '',
@@ -67,6 +70,9 @@ export function EventsPage() {
         const hasQuery = Boolean(
           activeFilters.name?.trim() ||
             activeFilters.venue?.trim() ||
+            activeFilters.city?.trim() ||
+            activeFilters.state?.trim() ||
+            activeFilters.country?.trim() ||
             (activeFilters.category && activeFilters.category !== 'all') ||
             activeFilters.startDate ||
             activeFilters.endDate ||
