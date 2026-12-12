@@ -2,7 +2,11 @@ import cors from 'cors';
 import express, { Express, Request, Response } from 'express';
 import helmet from 'helmet';
 import { env } from './config/env';
-import { errorHandler } from './middlewares/errorHandler';
+import { AppError, errorHandler } from './middlewares/errorHandler';
+import { createRateLimiter } from './middlewares/rateLimiter.middleware';
+import { authRoutes } from './routes/auth.routes';
+import { bookingRoutes } from './routes/booking.routes';
+import { eventRoutes } from './routes/event.routes';
 
 /**
  * Creates and configures the Express application instance.
@@ -11,6 +15,7 @@ import { errorHandler } from './middlewares/errorHandler';
 export function createApp(): Express {
   const app = express();
 
+  app.disable('x-powered-by');
   app.use(helmet());
   app.use(
     cors({
@@ -18,13 +23,30 @@ export function createApp(): Express {
       credentials: true,
     }),
   );
-  app.use(express.json());
+  app.use(express.json({ limit: '16kb' }));
+
+  app.use(
+    '/api',
+    createRateLimiter({
+      windowMs: 60 * 1000,
+      maxRequests: 120,
+      message: 'Too many API requests, please slow down',
+    }),
+  );
 
   app.get('/api/health', (_req: Request, res: Response) => {
     res.status(200).json({
       success: true,
       message: 'Event Ticket Booking API is running',
     });
+  });
+
+  app.use('/api/auth', authRoutes);
+  app.use('/api/events', eventRoutes);
+  app.use('/api/bookings', bookingRoutes);
+
+  app.use((_req: Request, _res: Response, next) => {
+    next(new AppError('Route not found', 404));
   });
 
   app.use(errorHandler);

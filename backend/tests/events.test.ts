@@ -302,6 +302,15 @@ describe('Events API (/api/events)', () => {
         .set('Authorization', `Bearer ${userToken}`);
       expect(noMatch.status).toBe(200);
       expect(noMatch.body.data).toEqual([]);
+
+      // Regex metacharacters in search should be safely escaped (no 500 / ReDoS)
+      const regexSafe = await request(app)
+        .get(
+          `/api/events/search?name=${encodeURIComponent('.*[a-z]+(((')}`,
+        )
+        .set('Authorization', `Bearer ${userToken}`);
+      expect(regexSafe.status).toBe(200);
+      expect(regexSafe.body.data).toEqual([]);
     });
   });
 
@@ -359,6 +368,18 @@ describe('Events API (/api/events)', () => {
         .send({ name: 'Ghost Event' });
 
       expect(response.status).toBe(404);
+      expect(response.body.success).toBe(false);
+    });
+
+    it('returns 400 for malformed ObjectId parameters', async () => {
+      const { adminToken } = await setupAdminAndUser();
+
+      const response = await request(app)
+        .put('/api/events/not-a-valid-object-id')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ name: 'Invalid ID' });
+
+      expect(response.status).toBe(400);
       expect(response.body.success).toBe(false);
     });
   });

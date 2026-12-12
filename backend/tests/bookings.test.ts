@@ -414,5 +414,20 @@ describe('Bookings API (/api/events/:id/book & /api/bookings)', () => {
       expect(res.status).toBe(404);
       expect(res.body.success).toBe(false);
     });
+
+    it('returns 400 for malformed ObjectId parameters on book and cancel', async () => {
+      const { aliceToken } = await setupActors();
+
+      const bookRes = await request(app)
+        .post('/api/events/invalid-id/book')
+        .set('Authorization', `Bearer ${aliceToken}`)
+        .send({ tickets: 1 });
+      expect(bookRes.status).toBe(400);
+
+      const cancelRes = await request(app)
+        .post('/api/bookings/invalid-id/cancel')
+        .set('Authorization', `Bearer ${aliceToken}`);
+      expect(cancelRes.status).toBe(400);
+    });
   });
 });

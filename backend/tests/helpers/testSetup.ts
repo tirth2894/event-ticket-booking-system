@@ -1,8 +1,9 @@
+import { Express } from 'express';
 import { MongoMemoryServer } from 'mongodb-memory-server';
 import mongoose from 'mongoose';
 import request from 'supertest';
-import { Express } from 'express';
 import { connectDatabase, disconnectDatabase } from '../../src/config/db';
+import { User } from '../../src/models/User';
 
 let mongoServer: MongoMemoryServer | null = null;
 
@@ -78,7 +79,8 @@ export function pastDate(daysAgo = 7): string {
 }
 
 /**
- * Registers a user via the Auth API and returns the response, token, and user payload.
+ * Registers a user via the Auth API (or seeds an admin directly and logs in via API)
+ * and returns the response, token, and user payload.
  */
 export async function registerUser(
   app: Express,
@@ -89,8 +91,28 @@ export async function registerUser(
     name: overrides.name ?? 'Test User',
     email: overrides.email ?? `user-${suffix}@example.com`,
     password: overrides.password ?? 'Password123!',
-    ...(overrides.role ? { role: overrides.role } : {}),
   };
+
+  if (overrides.role === 'admin') {
+    await User.create({
+      name: credentials.name,
+      email: credentials.email,
+      password: credentials.password,
+      role: 'admin',
+    });
+
+    const response = await request(app).post('/api/auth/login').send({
+      email: credentials.email,
+      password: credentials.password,
+    });
+
+    return {
+      response,
+      credentials: { ...credentials, role: 'admin' as const },
+      token: response.body?.data?.token as string | undefined,
+      user: response.body?.data?.user as Record<string, unknown> | undefined,
+    };
+  }
 
   const response = await request(app)
     .post('/api/auth/register')

@@ -45,18 +45,35 @@ describe('Auth API (/api/auth)', () => {
       ).toBeDefined();
     });
 
-    it('registers an admin user when role is specified as admin', async () => {
-      const { response } = await registerUser(app, {
-        name: 'Admin User',
-        email: 'admin@example.com',
+    it('rejects privilege escalation when role is specified as admin during public registration', async () => {
+      const response = await request(app).post('/api/auth/register').send({
+        name: 'Attacker User',
+        email: 'attacker@example.com',
         password: 'AdminPassword123!',
         role: 'admin',
       });
 
-      expect(response.status).toBe(201);
-      expect(response.body.success).toBe(true);
-      expect(response.body.data.token).toEqual(expect.any(String));
-      expect(response.body.data.user.role).toBe('admin');
+      expect(response.status).toBe(403);
+      expect(response.body.success).toBe(false);
+    });
+
+    it('rejects NoSQL operator injection payloads and unexpected fields on registration', async () => {
+      const nosqlRes = await request(app).post('/api/auth/register').send({
+        name: 'Inject',
+        email: { $ne: null },
+        password: 'Password123!',
+      });
+      expect(nosqlRes.status).toBe(400);
+      expect(nosqlRes.body.success).toBe(false);
+
+      const extraFieldRes = await request(app).post('/api/auth/register').send({
+        name: 'Extra',
+        email: 'extra@example.com',
+        password: 'Password123!',
+        isVerified: true,
+      });
+      expect(extraFieldRes.status).toBe(400);
+      expect(extraFieldRes.body.success).toBe(false);
     });
 
     it('rejects registration with a duplicate email address', async () => {
@@ -152,6 +169,23 @@ describe('Auth API (/api/auth)', () => {
       const response = await request(app).post('/api/auth/login').send({
         email: 'onlyemail@example.com',
       });
+
+      expect(response.status).toBe(400);
+      expect(response.body.success).toBe(false);
+    });
+
+    it('rejects NoSQL operator injection payloads in login', async () => {
+      await registerUser(app, {
+        email: 'victim@example.com',
+        password: 'VictimPassword123!',
+      });
+
+      const response = await request(app)
+        .post('/api/auth/login')
+        .send({
+          email: { $ne: null },
+          password: { $ne: null },
+        });
 
       expect(response.status).toBe(400);
       expect(response.body.success).toBe(false);
