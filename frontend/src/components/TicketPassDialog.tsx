@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
-import { CalendarClock, MapPin, Printer, QrCode, Ticket } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
+import { Printer, QrCode } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -13,7 +12,6 @@ import {
 } from '@/components/ui/dialog';
 import {
   CATEGORY_LABELS,
-  CATEGORY_STYLES,
   formatCurrency,
   formatEventDateTime,
   formatEventLocation,
@@ -55,7 +53,7 @@ export function TicketPassDialog({
       width: 180,
       margin: 1,
       color: {
-        dark: '#0E423D',
+        dark: '#0E4D46',
         light: '#FFFFFF',
       },
     })
@@ -82,109 +80,101 @@ export function TicketPassDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="overflow-hidden p-0 sm:max-w-md">
-        <div className="stage-dot-pattern bg-[#0E423D] px-5 py-4 text-white">
+        <div className="bg-[#0E4D46] px-6 py-5 text-white">
           <DialogHeader>
-            <div className="flex items-center justify-between gap-2">
-              <Badge className="gap-1 bg-[#E0522E] text-white hover:bg-[#E0522E]">
-                <Ticket className="h-3.5 w-3.5" />
+            <div className="flex items-center justify-between gap-2 pr-6">
+              <span className="text-[11px] font-semibold tracking-[0.1em] text-[#FF9E85] uppercase">
                 StagePass E-Ticket
-              </Badge>
+              </span>
               {linkedEvent && (
-                <span className="rounded bg-white/15 px-2 py-0.5 font-mono text-xs text-[#FF9E85]">
+                <span className="font-mono text-xs text-white/80">
                   {linkedEvent.eventCode}
                 </span>
               )}
             </div>
-            <DialogTitle className="mt-2 text-lg font-bold text-white">
+            <DialogTitle className="mt-1.5 text-lg font-semibold text-white">
               {linkedEvent?.name ?? 'Event Pass'}
             </DialogTitle>
-            <DialogDescription className="text-xs text-[#C4DFDC]">
+            <DialogDescription className="text-xs text-white/75">
               Present this QR code at the venue entrance for admission.
             </DialogDescription>
           </DialogHeader>
         </div>
 
-        <div className="space-y-4 p-5">
-          <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[#D6CEC2] bg-[#FAF8F5] p-4">
+        <div className="space-y-5 p-6">
+          <div className="flex flex-col items-center justify-center rounded-lg border border-[#E5E0D8] bg-[#FAF8F4] py-4">
             {qrDataUrl ? (
               <img
                 src={qrDataUrl}
                 alt={`QR code for booking ${booking.id}`}
-                className="h-40 w-40 rounded-lg border border-[#E6DFD5] bg-white p-1.5 shadow-2xs"
+                className="h-36 w-36 rounded-md border border-[#E5E0D8] bg-white p-1"
               />
             ) : (
-              <div className="flex h-40 w-40 items-center justify-center rounded-lg border border-[#E6DFD5] bg-white text-[#5C6C6B]">
-                <QrCode className="h-10 w-10 animate-pulse" />
+              <div className="flex h-36 w-36 items-center justify-center rounded-md border border-[#E5E0D8] bg-white text-[#5A6866]">
+                <QrCode className="h-8 w-8 animate-pulse" />
               </div>
             )}
-            <p className="mt-2 font-mono text-[11px] text-[#5C6C6B]">
+            <p className="mt-2 font-mono text-[11px] text-[#5A6866]">
               PASS #{booking.id.slice(-8).toUpperCase()}
             </p>
           </div>
 
-          <div className="space-y-2.5 rounded-xl border border-[#E6DFD5] bg-white p-3.5 text-sm">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-[#5C6C6B]">Pass Holder</span>
-              <span className="font-semibold text-[#122625]">{holderName}</span>
+          <dl className="divide-y divide-[#EFEBE3] text-sm">
+            <div className="flex items-center justify-between gap-3 py-2">
+              <dt className="text-[#5A6866]">Pass holder</dt>
+              <dd className="font-medium text-[#141F1E]">{holderName}</dd>
             </div>
             {linkedEvent && (
               <>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[#5C6C6B]">Category</span>
-                  <Badge
-                    variant="outline"
-                    className={CATEGORY_STYLES[linkedEvent.category]}
-                  >
+                <div className="flex items-center justify-between gap-3 py-2">
+                  <dt className="text-[#5A6866]">Category</dt>
+                  <dd className="font-medium text-[#141F1E]">
                     {CATEGORY_LABELS[linkedEvent.category]}
-                  </Badge>
+                  </dd>
                 </div>
-                <div className="flex items-start justify-between gap-3">
-                  <span className="inline-flex items-center gap-1 text-[#5C6C6B]">
-                    <MapPin className="h-3.5 w-3.5 text-[#0E5A53]" />
-                    Venue
-                  </span>
-                  <span className="text-right font-medium text-[#122625]">
+                <div className="flex items-start justify-between gap-4 py-2">
+                  <dt className="shrink-0 text-[#5A6866]">Venue</dt>
+                  <dd className="text-right font-medium text-[#141F1E]">
                     {linkedEvent.venue}
                     {formatEventLocation(linkedEvent)
                       ? `, ${formatEventLocation(linkedEvent)}`
                       : ''}
-                  </span>
+                  </dd>
                 </div>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1 text-[#5C6C6B]">
-                    <CalendarClock className="h-3.5 w-3.5 text-[#E0522E]" />
-                    Date & Time
-                  </span>
-                  <span className="text-right font-medium text-[#122625]">
+                <div className="flex items-center justify-between gap-3 py-2">
+                  <dt className="text-[#5A6866]">Date &amp; time</dt>
+                  <dd className="text-right font-medium tabular-nums text-[#141F1E]">
                     {formatEventDateTime(linkedEvent.dateTime)}
-                  </span>
+                  </dd>
                 </div>
               </>
             )}
-            <div className="flex items-center justify-between border-t border-dashed border-[#E2DBD0] pt-2">
-              <span className="font-semibold text-[#0E5A53]">
-                {booking.tickets} {booking.tickets === 1 ? 'Ticket' : 'Tickets'}
-              </span>
-              <span className="text-base font-extrabold text-[#122625]">
+            <div className="flex items-center justify-between pt-3">
+              <dt className="font-medium text-[#0E4D46] tabular-nums">
+                {booking.tickets}{' '}
+                {booking.tickets === 1 ? 'Ticket' : 'Tickets'}
+              </dt>
+              <dd className="text-base font-bold tabular-nums text-[#141F1E]">
                 {formatCurrency(booking.totalPrice)}
-              </span>
+              </dd>
             </div>
-          </div>
+          </dl>
         </div>
 
-        <DialogFooter className="mx-0 mb-0 rounded-none border-t bg-[#FAF8F5] px-5 py-3">
+        <DialogFooter className="mx-0 mb-0 rounded-none border-t border-[#E5E0D8] bg-[#FAF8F4] px-6 py-3">
           <Button
             type="button"
             variant="outline"
             onClick={() => window.print()}
+            className="h-8 rounded-md border-[#DDD6CA] bg-white text-xs"
           >
-            <Printer className="h-4 w-4" />
+            <Printer className="h-3.5 w-3.5" />
             Print Pass
           </Button>
           <Button
             type="button"
             onClick={() => onOpenChange(false)}
-            className="bg-[#0E5A53] text-white hover:bg-[#0A4640]"
+            className="h-8 rounded-md bg-[#0E4D46] px-4 text-xs text-white hover:bg-[#0A3B35]"
           >
             Done
           </Button>

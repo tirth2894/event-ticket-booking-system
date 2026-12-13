@@ -53,27 +53,13 @@ export const CATEGORY_LABELS: Record<EventCategory, string> = {
   theatre: 'Theatre',
 };
 
-// Strictly unified to the 3 project colors:
-// 1) Warm Alabaster / Ink (#FAF8F5 / #F4F0E8 / #122625)
-// 2) Atlantic Teal (#0E5A53 / #0E423D / #EBF4F2)
-// 3) Terracotta Coral (#E0522E / #B83B1D / #FFF0EB)
+// Restrained 3-color semantic tags:
+// Warm Alabaster/Ink (#FAF8F4 / #F4F0E8 / #141F1E)
+// Atlantic Teal (#0E4D46 / #EBF3F1)
+// Terracotta Coral (#D94E2B / #FDF0EC)
 export const CATEGORY_STYLES: Record<EventCategory, string> = {
-  concert: 'bg-[#FFF0EB] text-[#B83B1D] border-[#F7C5B7]',
-  conference: 'bg-[#EBF4F2] text-[#0E5A53] border-[#B2D8D3]',
-  sports: 'bg-[#0E423D] text-white border-[#0E423D]',
-  theatre: 'bg-[#F4F0E8] text-[#122625] border-[#D6CEC2]',
-};
-
-export const CATEGORY_BAR_COLORS: Record<EventCategory, string> = {
-  concert: 'bg-[#E0522E]',
-  conference: 'bg-[#0E5A53]',
-  sports: 'bg-[#0E423D]',
-  theatre: 'bg-[#122625]',
-};
-
-export const CATEGORY_ICON_BG: Record<EventCategory, string> = {
-  concert: 'bg-[#FFF0EB] text-[#E0522E]',
-  conference: 'bg-[#EBF4F2] text-[#0E5A53]',
-  sports: 'bg-[#EBF4F2] text-[#0E423D]',
-  theatre: 'bg-[#F4F0E8] text-[#122625]',
+  concert: 'bg-[#FDF0EC] text-[#B53B1D] border-[#F4C7BA]',
+  conference: 'bg-[#EBF3F1] text-[#0E4D46] border-[#C1DAD5]',
+  sports: 'bg-[#0E4D46] text-white border-[#0E4D46]',
+  theatre: 'bg-[#F3EFE7] text-[#141F1E] border-[#DDD6CA]',
 };

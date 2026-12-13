@@ -1,27 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  Ban,
-  CalendarClock,
-  CheckCircle2,
-  MapPin,
-  QrCode,
-  Receipt,
-  Ticket,
-  Wallet,
-} from 'lucide-react';
+import { ArrowRight, QrCode } from 'lucide-react';
 import { PaginationControls } from '@/components/PaginationControls';
 import { StatusAlert } from '@/components/StatusAlert';
 import { TicketPassDialog } from '@/components/TicketPassDialog';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
 import {
   Dialog,
   DialogContent,
@@ -141,108 +124,6 @@ export function MyBookingsPage() {
 
   return (
     <div className="mx-auto w-full max-w-5xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
-      <div className="flex flex-col justify-between gap-4 rounded-2xl border border-[#E6DFD5] bg-white p-6 shadow-xs sm:flex-row sm:items-center">
-        <div className="min-w-0">
-          <h1 className="text-2xl font-extrabold tracking-tight text-[#122625] sm:text-3xl">
-            My Ticket Passes
-          </h1>
-          <p className="mt-1 text-sm text-[#5C6C6B]">
-            View QR e-tickets, filter by status, and cancel eligible upcoming
-            reservations.
-          </p>
-        </div>
-        <Button
-          nativeButton={false}
-          render={<Link to="/" />}
-          className="shrink-0 rounded-full bg-[#0E5A53] px-5 text-white hover:bg-[#0A4640]"
-        >
-          <Ticket className="h-4 w-4" />
-          Browse Upcoming Events
-        </Button>
-      </div>
-
-      <div className="grid gap-4 sm:grid-cols-3">
-        <Card size="sm" className="border-[#E6DFD5] bg-white">
-          <CardHeader className="flex flex-row items-center justify-between">
-            <div>
-              <CardDescription className="font-medium text-[#5C6C6B]">
-                Total Bookings
-              </CardDescription>
-              <CardTitle className="mt-1 text-2xl font-extrabold text-[#122625]">
-                {summary.total}
-              </CardTitle>
-            </div>
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F4F0E8] text-[#0E5A53]">
-              <Receipt className="h-5 w-5" />
-            </span>
-          </CardHeader>
-        </Card>
-
-        <Card size="sm" className="border-[#B2D8D3] bg-[#EBF4F2]">
-          <CardHeader className="flex flex-row items-center justify-between">
-            <div>
-              <CardDescription className="font-medium text-[#0E5A53]">
-                Confirmed Passes
-              </CardDescription>
-              <CardTitle className="mt-1 text-2xl font-extrabold text-[#0E423D]">
-                {summary.confirmed}
-              </CardTitle>
-            </div>
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-[#0E5A53] shadow-2xs">
-              <CheckCircle2 className="h-5 w-5" />
-            </span>
-          </CardHeader>
-        </Card>
-
-        <Card size="sm" className="border-[#F7C5B7] bg-[#FFF0EB]">
-          <CardHeader className="flex flex-row items-center justify-between">
-            <div>
-              <CardDescription className="font-medium text-[#B83B1D]">
-                Active Ticket Value
-              </CardDescription>
-              <CardTitle className="mt-1 text-2xl font-extrabold text-[#8E2B14]">
-                {formatCurrency(summary.totalConfirmedSpend)}
-              </CardTitle>
-            </div>
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-[#E0522E] shadow-2xs">
-              <Wallet className="h-5 w-5" />
-            </span>
-          </CardHeader>
-        </Card>
-      </div>
-
-      {/* Status Filter Tabs */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <Tabs
-          value={statusFilter}
-          onValueChange={(value) => {
-            setPage(1);
-            setStatusFilter(value as 'all' | BookingStatus);
-          }}
-        >
-          <TabsList className="bg-[#EFEAE1] p-1">
-            <TabsTrigger
-              value="all"
-              className="data-active:bg-[#0E423D] data-active:text-white"
-            >
-              All ({summary.total})
-            </TabsTrigger>
-            <TabsTrigger
-              value="confirmed"
-              className="data-active:bg-[#0E5A53] data-active:text-white"
-            >
-              Confirmed ({summary.confirmed})
-            </TabsTrigger>
-            <TabsTrigger
-              value="cancelled"
-              className="data-active:bg-[#E0522E] data-active:text-white"
-            >
-              Cancelled ({summary.cancelled})
-            </TabsTrigger>
-          </TabsList>
-        </Tabs>
-      </div>
-
       {feedback && (
         <StatusAlert
           variant={feedback.variant}
@@ -251,132 +132,213 @@ export function MyBookingsPage() {
         />
       )}
 
+      {/* Open Editorial Page Header */}
+      <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div className="min-w-0 space-y-1">
+          <p className="text-xs font-semibold tracking-[0.1em] text-[#0E4D46] uppercase">
+            Reservations
+          </p>
+          <h1 className="text-2xl font-semibold tracking-[-0.025em] text-[#141F1E] sm:text-3xl">
+            My Ticket Passes
+          </h1>
+          <p className="text-sm text-[#5A6866]">
+            Access scannable QR passes and manage upcoming reservations.
+          </p>
+        </div>
+
+        <Button
+          nativeButton={false}
+          variant="outline"
+          render={<Link to="/" />}
+          className="h-9 shrink-0 rounded-md border-[#DDD6CA] bg-white px-4 text-xs font-medium text-[#141F1E] hover:bg-[#F3EFE7]"
+        >
+          Browse events
+          <ArrowRight className="h-3.5 w-3.5" />
+        </Button>
+      </header>
+
+      {/* Hairline Summary Strip (No Boxed KPI Cards) */}
+      <dl className="grid grid-cols-1 gap-4 border-y border-[#E5E0D8] py-4 sm:grid-cols-3 sm:gap-0 sm:divide-x sm:divide-[#E5E0D8]">
+        <div className="sm:pr-6">
+          <dt className="text-xs font-medium text-[#5A6866]">Total Bookings</dt>
+          <dd className="mt-1 text-2xl font-semibold tabular-nums text-[#141F1E]">
+            {summary.total}
+          </dd>
+        </div>
+        <div className="sm:px-6">
+          <dt className="text-xs font-medium text-[#5A6866]">
+            Confirmed Passes
+          </dt>
+          <dd className="mt-1 text-2xl font-semibold tabular-nums text-[#0E4D46]">
+            {summary.confirmed}
+          </dd>
+        </div>
+        <div className="sm:pl-6">
+          <dt className="text-xs font-medium text-[#5A6866]">
+            Active Ticket Value
+          </dt>
+          <dd className="mt-1 text-2xl font-semibold tabular-nums text-[#141F1E]">
+            {formatCurrency(summary.totalConfirmedSpend)}
+          </dd>
+        </div>
+      </dl>
+
+      {/* Status Filter Tabs */}
+      <div className="flex items-center justify-between">
+        <Tabs
+          value={statusFilter}
+          onValueChange={(value) => {
+            setPage(1);
+            setStatusFilter(value as 'all' | BookingStatus);
+          }}
+        >
+          <TabsList className="rounded-lg border border-[#E5E0D8] bg-[#F3EFE7] p-1">
+            <TabsTrigger
+              value="all"
+              className="rounded-md text-xs font-medium data-active:bg-white data-active:text-[#141F1E] data-active:shadow-2xs"
+            >
+              All ({summary.total})
+            </TabsTrigger>
+            <TabsTrigger
+              value="confirmed"
+              className="rounded-md text-xs font-medium data-active:bg-white data-active:text-[#0E4D46] data-active:shadow-2xs"
+            >
+              Confirmed ({summary.confirmed})
+            </TabsTrigger>
+            <TabsTrigger
+              value="cancelled"
+              className="rounded-md text-xs font-medium data-active:bg-white data-active:text-[#D94E2B] data-active:shadow-2xs"
+            >
+              Cancelled ({summary.cancelled})
+            </TabsTrigger>
+          </TabsList>
+        </Tabs>
+      </div>
+
       {loading ? (
-        <div className="space-y-4">
-          {[1, 2].map((item) => (
+        <div className="space-y-3">
+          {[1, 2, 3].map((item) => (
             <div
               key={item}
-              className="h-36 animate-pulse rounded-2xl border border-[#E6DFD5] bg-white/70"
+              className="h-28 animate-pulse rounded-xl border border-[#E5E0D8] bg-white"
             />
           ))}
         </div>
       ) : bookings.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[#D6CEC2] bg-white px-4 py-16 text-center">
-          <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#FFF0EB] text-[#E0522E]">
-            <Receipt className="h-6 w-6" />
-          </span>
-          <h2 className="mt-3 text-lg font-bold text-[#122625]">
+        <div className="rounded-xl border border-dashed border-[#D6CEC2] bg-white px-4 py-14 text-center">
+          <h2 className="text-base font-semibold text-[#141F1E]">
             {statusFilter === 'all'
               ? 'No bookings yet'
               : `No ${statusFilter} bookings`}
           </h2>
-          <p className="mt-1 max-w-sm text-sm text-[#5C6C6B]">
+          <p className="mt-1 text-sm text-[#5A6866]">
             {statusFilter === 'all'
-              ? "You haven't reserved any event tickets yet. Explore upcoming events to lock in your seats."
-              : `You don't have any ${statusFilter} ticket reservations right now.`}
+              ? "You haven't reserved any event tickets yet."
+              : `You don't have any ${statusFilter} reservations right now.`}
           </p>
           {statusFilter === 'all' ? (
             <Button
               nativeButton={false}
               size="sm"
-              className="mt-4 rounded-full bg-[#E0522E] px-5 text-white hover:bg-[#C94422]"
+              className="mt-4 h-8 rounded-md bg-[#D94E2B] px-4 text-xs text-white hover:bg-[#BF4122]"
               render={<Link to="/" />}
             >
-              Explore Events
+              Explore events
             </Button>
           ) : (
             <Button
               variant="outline"
               size="sm"
-              className="mt-4 rounded-full"
+              className="mt-4 h-8 rounded-md border-[#DDD6CA] text-xs"
               onClick={() => {
                 setPage(1);
                 setStatusFilter('all');
               }}
             >
-              Show All Bookings
+              Show all bookings
             </Button>
           )}
         </div>
       ) : (
-        <div className="space-y-4">
-          {bookings.map((booking) => {
-            const linkedEvent = booking.event;
-            const started = linkedEvent
-              ? isEventStarted(linkedEvent.dateTime)
-              : false;
-            const canCancel = booking.status === 'confirmed' && !started;
-            const isConfirmed = booking.status === 'confirmed';
+        <div className="space-y-6">
+          {/* Unified White Ledger Container */}
+          <div className="divide-y divide-[#EFEBE3] overflow-hidden rounded-xl border border-[#E5E0D8] bg-white">
+            {bookings.map((booking) => {
+              const linkedEvent = booking.event;
+              const started = linkedEvent
+                ? isEventStarted(linkedEvent.dateTime)
+                : false;
+              const canCancel = booking.status === 'confirmed' && !started;
+              const isConfirmed = booking.status === 'confirmed';
 
-            return (
-              <Card
-                key={booking.id}
-                className={cn(
-                  'overflow-hidden border-[#E6DFD5] bg-white transition-shadow hover:shadow-sm',
-                  isConfirmed
-                    ? 'border-l-4 border-l-[#0E5A53]'
-                    : 'border-l-4 border-l-[#D6CEC2] opacity-85',
-                )}
-              >
-                <CardContent className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-                  <div className="min-w-0 space-y-2.5">
-                    <div className="flex flex-wrap items-center gap-2">
-                      {linkedEvent && (
-                        <Badge
-                          variant="outline"
-                          className={CATEGORY_STYLES[linkedEvent.category]}
-                        >
-                          {CATEGORY_LABELS[linkedEvent.category]}
-                        </Badge>
-                      )}
-                      <Badge
-                        className={
-                          isConfirmed
-                            ? 'bg-[#0E5A53] text-white hover:bg-[#0E5A53]'
-                            : 'bg-[#E5E0D8] text-[#52605F] hover:bg-[#E5E0D8]'
-                        }
+              return (
+                <div
+                  key={booking.id}
+                  className={cn(
+                    'flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center',
+                    !isConfirmed && 'bg-[#FAF8F4]/50 opacity-80',
+                  )}
+                >
+                  <div className="min-w-0 space-y-2">
+                    <div className="flex flex-wrap items-center gap-2 text-xs">
+                      <span
+                        className={cn(
+                          'inline-flex items-center gap-1.5 font-medium',
+                          isConfirmed ? 'text-[#0E4D46]' : 'text-[#5A6866]',
+                        )}
                       >
+                        <span
+                          className={cn(
+                            'h-1.5 w-1.5 rounded-full',
+                            isConfirmed ? 'bg-[#0E4D46]' : 'bg-[#9CA6A4]',
+                          )}
+                        />
                         {isConfirmed ? 'Confirmed' : 'Cancelled'}
-                      </Badge>
+                      </span>
                       {linkedEvent && (
-                        <span className="rounded bg-[#F4F0E8] px-2 py-0.5 font-mono text-[11px] font-medium text-[#52605F]">
-                          {linkedEvent.eventCode}
-                        </span>
+                        <>
+                          <span className="text-[#D6CEC2]">&middot;</span>
+                          <span
+                            className={cn(
+                              'rounded-sm border px-1.5 py-0.5 text-[11px] font-medium',
+                              CATEGORY_STYLES[linkedEvent.category],
+                            )}
+                          >
+                            {CATEGORY_LABELS[linkedEvent.category]}
+                          </span>
+                          <span className="font-mono text-[11px] text-[#5A6866]">
+                            {linkedEvent.eventCode}
+                          </span>
+                        </>
                       )}
                     </div>
 
-                    <h2 className="break-words text-lg font-bold text-[#122625]">
+                    <h2 className="break-words text-base font-semibold text-[#141F1E]">
                       {linkedEvent ? linkedEvent.name : 'Event Removed'}
                     </h2>
 
                     {linkedEvent && (
-                      <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-[#4D5D5C]">
-                        <span className="inline-flex items-center gap-1.5 break-words">
-                          <MapPin className="h-4 w-4 shrink-0 text-[#0E5A53]" />
-                          {[linkedEvent.venue, formatEventLocation(linkedEvent)]
-                            .filter(Boolean)
-                            .join(' • ')}
-                        </span>
-                        <span className="inline-flex items-center gap-1.5">
-                          <CalendarClock className="h-4 w-4 shrink-0 text-[#E0522E]" />
-                          {formatEventDateTime(linkedEvent.dateTime)}
-                        </span>
-                      </div>
+                      <p className="break-words text-sm text-[#5A6866]">
+                        {formatEventDateTime(linkedEvent.dateTime)} &middot;{' '}
+                        {[linkedEvent.venue, formatEventLocation(linkedEvent)]
+                          .filter(Boolean)
+                          .join(', ')}
+                      </p>
                     )}
 
-                    <p className="text-xs text-[#6B7A79]">
-                      Booked on {formatEventDateTime(booking.bookedAt)}
+                    <p className="text-xs text-[#73807E]">
+                      Booked {formatEventDateTime(booking.bookedAt)}
                     </p>
                   </div>
 
-                  <div className="flex shrink-0 flex-row items-center justify-between gap-3 border-t border-dashed border-[#E2DBD0] pt-3 sm:flex-col sm:items-end sm:border-t-0 sm:border-l sm:pt-0 sm:pl-6">
+                  <div className="flex shrink-0 flex-row items-center justify-between gap-4 border-t border-[#EFEBE3] pt-3 sm:flex-col sm:items-end sm:border-t-0 sm:pt-0">
                     <div className="sm:text-right">
-                      <p className="text-xs font-semibold tracking-wide text-[#0E5A53] uppercase">
-                        {booking.tickets}{' '}
-                        {booking.tickets === 1 ? 'Ticket' : 'Tickets'}
-                      </p>
-                      <p className="text-2xl font-extrabold text-[#122625]">
+                      <p className="text-lg font-bold tabular-nums leading-none text-[#141F1E]">
                         {formatCurrency(booking.totalPrice)}
+                      </p>
+                      <p className="mt-1 text-xs tabular-nums text-[#5A6866]">
+                        {booking.tickets}{' '}
+                        {booking.tickets === 1 ? 'ticket' : 'tickets'}
                       </p>
                     </div>
 
@@ -386,7 +348,7 @@ export function MyBookingsPage() {
                           type="button"
                           variant="outline"
                           size="sm"
-                          className="rounded-full border-[#B2E0E3] bg-[#EBF4F2] text-[#0E5A53] hover:bg-[#D7EBE7]"
+                          className="h-8 rounded-md border-[#DDD6CA] bg-white px-3 text-xs font-medium text-[#141F1E] hover:bg-[#EBF3F1] hover:text-[#0E4D46]"
                           onClick={() => setPassTarget(booking)}
                         >
                           <QrCode className="h-3.5 w-3.5" />
@@ -397,25 +359,24 @@ export function MyBookingsPage() {
                       {canCancel ? (
                         <Button
                           type="button"
-                          variant="destructive"
+                          variant="outline"
                           size="sm"
-                          className="rounded-full"
+                          className="h-8 rounded-md border-[#F4C7BA] bg-[#FDF0EC] px-3 text-xs font-medium text-[#B53B1D] hover:bg-[#F9DFD7]"
                           onClick={() => setCancelTarget(booking)}
                         >
-                          <Ban className="h-3.5 w-3.5" />
                           Cancel Pass
                         </Button>
                       ) : isConfirmed && started ? (
-                        <span className="rounded-full bg-[#F4F0E8] px-3 py-1 text-xs font-medium text-[#5C6C6B]">
-                          Event Started
+                        <span className="text-xs text-[#5A6866]">
+                          Event started
                         </span>
                       ) : null}
                     </div>
                   </div>
-                </CardContent>
-              </Card>
-            );
-          })}
+                </div>
+              );
+            })}
+          </div>
 
           <PaginationControls
             pagination={pagination}

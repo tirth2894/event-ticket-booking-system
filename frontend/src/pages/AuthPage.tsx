@@ -1,21 +1,7 @@
 import { FormEvent, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import {
-  CalendarCheck2,
-  ShieldCheck,
-  Ticket,
-  TicketCheck,
-} from 'lucide-react';
 import { StatusAlert } from '@/components/StatusAlert';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -105,211 +91,207 @@ export function AuthPage() {
   };
 
   return (
-    <div className="mx-auto flex min-h-[calc(100vh-4rem)] max-w-6xl items-center justify-center px-4 py-10 sm:px-6">
-      <div className="grid w-full overflow-hidden rounded-3xl border border-[#E6DFD5] bg-white shadow-lg lg:grid-cols-[1.08fr_1fr]">
-        {/* Editorial Left Brand Showcase — Deep Atlantic Teal + Warm Terracotta & Alabaster */}
-        <section className="stage-dot-pattern relative flex flex-col justify-between gap-8 bg-[#0E423D] p-8 text-white sm:p-10">
-          <div className="space-y-5">
-            <Badge className="gap-1.5 border border-[#FF8C6B]/40 bg-[#E0522E]/25 px-3 py-1 text-[#FFD1C4] hover:bg-[#E0522E]/30">
-              <TicketCheck className="h-3.5 w-3.5 text-[#FF8C6B]" />
+    <div className="mx-auto flex min-h-[calc(100vh-3.5rem)] max-w-6xl items-center px-4 py-12 sm:px-6 lg:px-8">
+      {error && (
+        <StatusAlert
+          variant="error"
+          message={error}
+          onDismiss={() => setError(null)}
+        />
+      )}
+
+      <div className="grid w-full items-start gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
+        {/* Editorial Narrative Column — Open Canvas, Hairline Structure */}
+        <section className="space-y-8 lg:pr-8">
+          <div className="space-y-4">
+            <p className="text-xs font-semibold tracking-[0.12em] text-[#0E4D46] uppercase">
               StagePass Box Office
-            </Badge>
-
-            <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
-              Your front-row pass to{' '}
-              <span className="text-[#FF9E85]">unforgettable</span> live
-              experiences.
+            </p>
+            <h1 className="text-3xl font-semibold tracking-[-0.025em] text-[#141F1E] sm:text-4xl">
+              Live event ticketing, without the noise.
             </h1>
-
-            <p className="text-sm leading-relaxed text-[#C4DFDC]">
-              Discover curated concerts, global conferences, championship sports,
-              and premier theatre nights with instant seat confirmation.
-            </p>
-
-            <div className="grid gap-3 pt-2 sm:grid-cols-2">
-              <div className="rounded-2xl border border-white/15 bg-white/8 p-3.5">
-                <Ticket className="h-5 w-5 text-[#FF8C6B]" />
-                <p className="mt-2 text-sm font-semibold">Instant Seat Lock</p>
-                <p className="mt-0.5 text-xs text-[#B6D5D1]">
-                  Live availability & price locked at booking.
-                </p>
-              </div>
-              <div className="rounded-2xl border border-white/15 bg-white/8 p-3.5">
-                <CalendarCheck2 className="h-5 w-5 text-[#EBF4F2]" />
-                <p className="mt-2 text-sm font-semibold">Easy Cancellations</p>
-                <p className="mt-0.5 text-xs text-[#B6D5D1]">
-                  Cancel anytime before the event starts.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className="rounded-2xl border border-white/20 bg-[#0A312D]/85 p-4">
-            <div className="flex items-center gap-2 text-xs font-semibold tracking-wide text-[#FF9E85] uppercase">
-              <ShieldCheck className="h-4 w-4" />
-              Protected Ticket Box Office
-            </div>
-            <p className="mt-1.5 text-xs leading-relaxed text-[#B6D5D1]">
-              Create a member account in seconds to browse live events and
-              manage reservations. Administrator accounts sign in directly with
-              credentials provisioned by your system admin.
+            <p className="max-w-lg text-base leading-relaxed text-[#5A6866]">
+              Browse verified concerts, conferences, sports fixtures, and theatre
+              performances with transparent pricing and instant seat locking.
             </p>
           </div>
+
+          <dl className="divide-y divide-[#E5E0D8] border-y border-[#E5E0D8]">
+            <div className="py-4">
+              <dt className="text-sm font-medium text-[#141F1E]">
+                Atomic seat reservation
+              </dt>
+              <dd className="mt-1 text-sm text-[#5A6866]">
+                Availability and ticket pricing are locked at the moment of
+                confirmation.
+              </dd>
+            </div>
+            <div className="py-4">
+              <dt className="text-sm font-medium text-[#141F1E]">
+                Scannable QR e-tickets
+              </dt>
+              <dd className="mt-1 text-sm text-[#5A6866]">
+                Every confirmed booking generates a printable pass with venue
+                details.
+              </dd>
+            </div>
+            <div className="py-4">
+              <dt className="text-sm font-medium text-[#141F1E]">
+                Self-service cancellation
+              </dt>
+              <dd className="mt-1 text-sm text-[#5A6866]">
+                Cancel eligible bookings anytime prior to event start and
+                release seats immediately.
+              </dd>
+            </div>
+          </dl>
+
+          <p className="text-xs text-[#5A6866]">
+            Member accounts can be created directly here. Administrator accounts
+            sign in with provisioned credentials.
+          </p>
         </section>
 
-        {/* Right Form Panel */}
-        <Card className="rounded-none border-0 shadow-none ring-0 sm:p-4">
-          <CardHeader className="space-y-1">
-            <div className="flex items-center gap-2.5">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#EBF4F2] text-[#0E5A53]">
-                <Ticket className="h-5 w-5" />
-              </span>
-              <div>
-                <CardTitle className="text-xl text-[#122625]">
-                  {activeTab === 'login' ? 'Welcome back' : 'Create your account'}
-                </CardTitle>
-                <CardDescription>
-                  {activeTab === 'login'
-                    ? 'Sign in to book tickets and view your passes.'
-                    : 'Join StagePass to reserve seats for upcoming events.'}
-                </CardDescription>
-              </div>
-            </div>
-          </CardHeader>
+        {/* Focused Auth Form Surface */}
+        <section className="mx-auto w-full max-w-md rounded-xl border border-[#E5E0D8] bg-white p-6 sm:p-8">
+          <div className="mb-6">
+            <h2 className="text-xl font-semibold tracking-tight text-[#141F1E]">
+              {activeTab === 'login' ? 'Sign in' : 'Create an account'}
+            </h2>
+            <p className="mt-1 text-sm text-[#5A6866]">
+              {activeTab === 'login'
+                ? 'Enter your credentials to view events and passes.'
+                : 'Register as a member to book upcoming events.'}
+            </p>
+          </div>
 
-          <CardContent className="space-y-4">
-            {error && (
-              <StatusAlert
-                variant="error"
-                message={error}
-                onDismiss={() => setError(null)}
-              />
-            )}
+          <Tabs
+            value={activeTab}
+            onValueChange={(value) => {
+              setError(null);
+              setActiveTab(value as 'login' | 'register');
+            }}
+          >
+            <TabsList className="grid w-full grid-cols-2 rounded-lg bg-[#F3EFE7] p-1">
+              <TabsTrigger
+                value="login"
+                className="rounded-md text-xs font-medium data-active:bg-white data-active:text-[#141F1E] data-active:shadow-2xs"
+              >
+                Sign In
+              </TabsTrigger>
+              <TabsTrigger
+                value="register"
+                className="rounded-md text-xs font-medium data-active:bg-white data-active:text-[#141F1E] data-active:shadow-2xs"
+              >
+                Register
+              </TabsTrigger>
+            </TabsList>
 
-            <Tabs
-              value={activeTab}
-              onValueChange={(value) => {
-                setError(null);
-                setActiveTab(value as 'login' | 'register');
-              }}
-            >
-              <TabsList className="grid w-full grid-cols-2 bg-[#F3EFE8] p-1">
-                <TabsTrigger
-                  value="login"
-                  className="data-active:bg-[#0E5A53] data-active:text-white"
+            <TabsContent value="login" className="pt-5">
+              <form onSubmit={handleLoginSubmit} className="space-y-4">
+                <div className="space-y-1.5">
+                  <Label htmlFor="login-email">Email</Label>
+                  <Input
+                    id="login-email"
+                    type="email"
+                    placeholder="you@example.com"
+                    autoComplete="email"
+                    className="h-10 rounded-md"
+                    value={loginEmail}
+                    onChange={(e) => setLoginEmail(e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="login-password">Password</Label>
+                  <Input
+                    id="login-password"
+                    type="password"
+                    placeholder="••••••••"
+                    autoComplete="current-password"
+                    className="h-10 rounded-md"
+                    value={loginPassword}
+                    onChange={(e) => setLoginPassword(e.target.value)}
+                    required
+                  />
+                </div>
+                <Button
+                  type="submit"
+                  className="mt-2 h-10 w-full rounded-md bg-[#D94E2B] text-sm font-medium text-white hover:bg-[#BF4122]"
+                  disabled={submitting}
                 >
-                  Sign In
-                </TabsTrigger>
-                <TabsTrigger
-                  value="register"
-                  className="data-active:bg-[#0E5A53] data-active:text-white"
-                >
-                  Register
-                </TabsTrigger>
-              </TabsList>
+                  {submitting ? 'Signing in...' : 'Sign in'}
+                </Button>
+              </form>
+            </TabsContent>
 
-              <TabsContent value="login" className="pt-4">
-                <form onSubmit={handleLoginSubmit} className="space-y-4">
+            <TabsContent value="register" className="pt-5">
+              <form onSubmit={handleRegisterSubmit} className="space-y-4">
+                <div className="space-y-1.5">
+                  <Label htmlFor="reg-name">Full name</Label>
+                  <Input
+                    id="reg-name"
+                    type="text"
+                    placeholder="Jane Doe"
+                    autoComplete="name"
+                    className="h-10 rounded-md"
+                    value={regName}
+                    onChange={(e) => setRegName(e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="reg-email">Email</Label>
+                  <Input
+                    id="reg-email"
+                    type="email"
+                    placeholder="jane@example.com"
+                    autoComplete="email"
+                    className="h-10 rounded-md"
+                    value={regEmail}
+                    onChange={(e) => setRegEmail(e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="grid gap-3 sm:grid-cols-2">
                   <div className="space-y-1.5">
-                    <Label htmlFor="login-email">Email Address</Label>
+                    <Label htmlFor="reg-password">Password</Label>
                     <Input
-                      id="login-email"
-                      type="email"
-                      placeholder="you@example.com"
-                      autoComplete="email"
-                      value={loginEmail}
-                      onChange={(e) => setLoginEmail(e.target.value)}
-                      required
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label htmlFor="login-password">Password</Label>
-                    <Input
-                      id="login-password"
+                      id="reg-password"
                       type="password"
-                      placeholder="••••••••"
-                      autoComplete="current-password"
-                      value={loginPassword}
-                      onChange={(e) => setLoginPassword(e.target.value)}
-                      required
-                    />
-                  </div>
-                  <Button
-                    type="submit"
-                    className="w-full rounded-xl bg-[#E0522E] text-white hover:bg-[#C94422]"
-                    size="lg"
-                    disabled={submitting}
-                  >
-                    {submitting ? 'Signing in...' : 'Sign In to StagePass'}
-                  </Button>
-                </form>
-              </TabsContent>
-
-              <TabsContent value="register" className="pt-4">
-                <form onSubmit={handleRegisterSubmit} className="space-y-4">
-                  <div className="space-y-1.5">
-                    <Label htmlFor="reg-name">Full Name</Label>
-                    <Input
-                      id="reg-name"
-                      type="text"
-                      placeholder="Jane Doe"
-                      autoComplete="name"
-                      value={regName}
-                      onChange={(e) => setRegName(e.target.value)}
+                      placeholder="Min 8 chars"
+                      autoComplete="new-password"
+                      className="h-10 rounded-md"
+                      value={regPassword}
+                      onChange={(e) => setRegPassword(e.target.value)}
                       required
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <Label htmlFor="reg-email">Email Address</Label>
+                    <Label htmlFor="reg-confirm">Confirm</Label>
                     <Input
-                      id="reg-email"
-                      type="email"
-                      placeholder="jane@example.com"
-                      autoComplete="email"
-                      value={regEmail}
-                      onChange={(e) => setRegEmail(e.target.value)}
+                      id="reg-confirm"
+                      type="password"
+                      placeholder="Repeat password"
+                      autoComplete="new-password"
+                      className="h-10 rounded-md"
+                      value={regConfirmPassword}
+                      onChange={(e) => setRegConfirmPassword(e.target.value)}
                       required
                     />
                   </div>
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <div className="space-y-1.5">
-                      <Label htmlFor="reg-password">Password</Label>
-                      <Input
-                        id="reg-password"
-                        type="password"
-                        placeholder="Min 8 chars"
-                        autoComplete="new-password"
-                        value={regPassword}
-                        onChange={(e) => setRegPassword(e.target.value)}
-                        required
-                      />
-                    </div>
-                    <div className="space-y-1.5">
-                      <Label htmlFor="reg-confirm">Confirm Password</Label>
-                      <Input
-                        id="reg-confirm"
-                        type="password"
-                        placeholder="Repeat password"
-                        autoComplete="new-password"
-                        value={regConfirmPassword}
-                        onChange={(e) => setRegConfirmPassword(e.target.value)}
-                        required
-                      />
-                    </div>
-                  </div>
-                  <Button
-                    type="submit"
-                    className="w-full rounded-xl bg-[#0E5A53] text-white hover:bg-[#0A4640]"
-                    size="lg"
-                    disabled={submitting}
-                  >
-                    {submitting ? 'Creating account...' : 'Create Free Account'}
-                  </Button>
-                </form>
-              </TabsContent>
-            </Tabs>
-          </CardContent>
-        </Card>
+                </div>
+                <Button
+                  type="submit"
+                  className="mt-2 h-10 w-full rounded-md bg-[#0E4D46] text-sm font-medium text-white hover:bg-[#0A3B35]"
+                  disabled={submitting}
+                >
+                  {submitting ? 'Creating account...' : 'Create account'}
+                </Button>
+              </form>
+            </TabsContent>
+          </Tabs>
+        </section>
       </div>
     </div>
   );

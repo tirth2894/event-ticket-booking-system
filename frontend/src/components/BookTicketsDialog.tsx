@@ -162,11 +162,11 @@ export function BookTicketsDialog({
             </div>
           </div>
 
-          <div className="flex items-center justify-between rounded-xl border border-[#B2E0E3] bg-[#EBF4F2] px-4 py-3">
-            <span className="text-sm font-semibold text-[#0E4D47]">
+          <div className="flex items-center justify-between rounded-lg border border-[#C1DAD5] bg-[#EBF3F1] px-4 py-3">
+            <span className="text-sm font-medium text-[#0E4D46]">
               Total Due at Booking
             </span>
-            <span className="text-2xl font-extrabold text-[#0E4D47]">
+            <span className="text-xl font-bold tabular-nums text-[#0E4D46]">
               {formatCurrency(totalPrice)}
             </span>
           </div>
@@ -177,13 +177,14 @@ export function BookTicketsDialog({
               variant="outline"
               onClick={() => onOpenChange(false)}
               disabled={submitting}
+              className="rounded-md"
             >
               Cancel
             </Button>
             <Button
               type="submit"
               disabled={submitting || maxSeats < 1}
-              className="bg-[#E0522E] text-white hover:bg-[#C94422]"
+              className="rounded-md bg-[#D94E2B] text-white hover:bg-[#BF4122]"
             >
               {submitting ? 'Confirming...' : 'Confirm Booking'}
             </Button>

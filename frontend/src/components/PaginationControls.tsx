@@ -44,21 +44,21 @@ export function PaginationControls({
   const pageNumbers = buildPageNumbers(page, totalPages);
 
   return (
-    <div className="flex flex-col items-center justify-between gap-3 rounded-2xl border border-[#E6DFD5] bg-white px-4 py-3 shadow-2xs sm:flex-row">
-      <p className="text-xs text-[#5C6C6B]">
-        Showing <span className="font-semibold text-[#122625]">{startItem}</span>
-        &ndash;<span className="font-semibold text-[#122625]">{endItem}</span> of{' '}
-        <span className="font-semibold text-[#122625]">{total}</span> {itemLabel}
+    <div className="flex flex-col items-center justify-between gap-3 border-t border-[#E5E0D8] pt-4 sm:flex-row">
+      <p className="text-xs tabular-nums text-[#5A6866]">
+        Showing <span className="font-medium text-[#141F1E]">{startItem}</span>
+        &ndash;<span className="font-medium text-[#141F1E]">{endItem}</span> of{' '}
+        <span className="font-medium text-[#141F1E]">{total}</span> {itemLabel}
       </p>
 
-      <div className="flex flex-wrap items-center justify-center gap-1.5">
+      <div className="flex flex-wrap items-center justify-center gap-1">
         <Button
           type="button"
           variant="outline"
           size="sm"
           disabled={page <= 1}
           onClick={() => onPageChange(page - 1)}
-          className="h-8 rounded-full border-[#E2DBD0] px-3 text-xs"
+          className="h-8 rounded-md border-[#DDD6CA] bg-white px-2.5 text-xs"
         >
           <ChevronLeft className="h-3.5 w-3.5" />
           Prev
@@ -68,7 +68,7 @@ export function PaginationControls({
           entry === 'ellipsis' ? (
             <span
               key={`ellipsis-${idx}`}
-              className="px-1.5 text-xs text-[#6B7A79]"
+              className="px-1.5 text-xs text-[#5A6866]"
             >
               &hellip;
             </span>
@@ -78,10 +78,10 @@ export function PaginationControls({
               type="button"
               onClick={() => onPageChange(entry)}
               className={cn(
-                'flex h-8 min-w-8 items-center justify-center rounded-full px-2.5 text-xs font-semibold transition-colors',
+                'flex h-8 min-w-8 items-center justify-center rounded-md px-2.5 text-xs font-medium tabular-nums transition-colors',
                 entry === page
-                  ? 'bg-[#0E4D47] text-white shadow-xs'
-                  : 'border border-[#E2DBD0] bg-[#FAF8F5] text-[#3A4A49] hover:bg-[#EBF4F2] hover:text-[#0E4D47]',
+                  ? 'bg-[#0E4D46] text-white'
+                  : 'border border-transparent text-[#5A6866] hover:border-[#E5E0D8] hover:bg-white hover:text-[#141F1E]',
               )}
               aria-current={entry === page ? 'page' : undefined}
             >
@@ -96,7 +96,7 @@ export function PaginationControls({
           size="sm"
           disabled={page >= totalPages}
           onClick={() => onPageChange(page + 1)}
-          className="h-8 rounded-full border-[#E2DBD0] px-3 text-xs"
+          className="h-8 rounded-md border-[#DDD6CA] bg-white px-2.5 text-xs"
         >
           Next
           <ChevronRight className="h-3.5 w-3.5" />

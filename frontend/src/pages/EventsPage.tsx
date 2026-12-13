@@ -1,12 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, CalendarDays, Lock, Ticket, TicketCheck } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { BookTicketsDialog } from '@/components/BookTicketsDialog';
 import { EventCard } from '@/components/EventCard';
 import { EventFilters } from '@/components/EventFilters';
 import { PaginationControls } from '@/components/PaginationControls';
 import { StatusAlert } from '@/components/StatusAlert';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/context/AuthContext';
 import { formatCurrency } from '@/lib/formatters';
@@ -69,28 +68,28 @@ export function EventsPage() {
       try {
         const hasQuery = Boolean(
           activeFilters.name?.trim() ||
-          activeFilters.venue?.trim() ||
-          activeFilters.city?.trim() ||
-          activeFilters.state?.trim() ||
-          activeFilters.country?.trim() ||
-          (activeFilters.category && activeFilters.category !== 'all') ||
-          activeFilters.startDate ||
-          activeFilters.endDate ||
-          activeFilters.minPrice ||
-          activeFilters.maxPrice,
+            activeFilters.venue?.trim() ||
+            activeFilters.city?.trim() ||
+            activeFilters.state?.trim() ||
+            activeFilters.country?.trim() ||
+            (activeFilters.category && activeFilters.category !== 'all') ||
+            activeFilters.startDate ||
+            activeFilters.endDate ||
+            activeFilters.minPrice ||
+            activeFilters.maxPrice,
         );
 
         const result = hasQuery
           ? await bookingService.searchEventsPaginated(
-            activeFilters,
-            targetPage,
-            EVENTS_PER_PAGE,
-          )
+              activeFilters,
+              targetPage,
+              EVENTS_PER_PAGE,
+            )
           : await bookingService.getEventsPaginated({
-            includePast: false,
-            page: targetPage,
-            limit: EVENTS_PER_PAGE,
-          });
+              includePast: false,
+              page: targetPage,
+              limit: EVENTS_PER_PAGE,
+            });
 
         setEvents(result.items);
         setPagination(result.pagination);
@@ -159,80 +158,7 @@ export function EventsPage() {
       : 0;
 
   return (
-    <div className="mx-auto w-full max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
-      {/* Architectural Deep Atlantic Teal Hero Banner */}
-      <section className="stage-dot-pattern relative overflow-hidden rounded-3xl bg-[#0E423D] p-6 text-white shadow-md sm:p-9">
-        <div className="pointer-events-none absolute -top-20 -right-16 h-64 w-64 rounded-full bg-[#E0522E]/25 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-20 left-1/3 h-56 w-56 rounded-full bg-[#0E5A53]/40 blur-3xl" />
-
-        <div className="relative flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
-          <div className="min-w-0 space-y-3">
-            <Badge className="gap-1.5 border border-[#FF8C6B]/40 bg-[#E0522E]/25 px-3 py-1 text-[#FFD1C4] hover:bg-[#E0522E]/30">
-              <TicketCheck className="h-3.5 w-3.5 text-[#FF8C6B]" />
-              Live Box Office &middot; Upcoming Schedule
-            </Badge>
-            <h1 className="max-w-2xl text-2xl font-extrabold tracking-tight sm:text-4xl">
-              Front-row access to{' '}
-              <span className="text-[#FF9E85]">live concerts, sports,</span>{' '}
-              conferences & theatre.
-            </h1>
-            <p className="max-w-xl text-sm leading-relaxed text-[#C4DFDC]">
-              Explore upcoming events across top venues. Filter by category,
-              date, or price and lock in your tickets in seconds.
-            </p>
-          </div>
-
-          {isAuthenticated && (
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:shrink-0">
-              <div className="rounded-2xl border border-white/15 bg-white/10 px-4 py-3 backdrop-blur-xs">
-                <p className="text-xs text-[#B6D5D1]">Matching Shows</p>
-                <p className="mt-0.5 text-2xl font-extrabold text-white">
-                  {pagination.total}
-                </p>
-              </div>
-              <div className="rounded-2xl border border-white/15 bg-white/10 px-4 py-3 backdrop-blur-xs">
-                <p className="text-xs text-[#B6D5D1]">Seats (Page)</p>
-                <p className="mt-0.5 text-2xl font-extrabold text-[#EBF4F2]">
-                  {totalSeatsOnPage}
-                </p>
-              </div>
-              <div className="col-span-2 flex flex-col justify-between rounded-2xl border border-white/15 bg-white/10 px-4 py-3 backdrop-blur-xs sm:col-span-1">
-                <p className="text-xs text-[#B6D5D1]">Tickets From</p>
-                <p className="mt-0.5 text-2xl font-extrabold text-[#FF9E85]">
-                  {events.length > 0 ? formatCurrency(lowestPriceOnPage) : '--'}
-                </p>
-              </div>
-            </div>
-          )}
-        </div>
-
-        <div className="relative mt-6 flex flex-wrap items-center gap-3 border-t border-white/15 pt-5">
-          {isAuthenticated ? (
-            <Button
-              nativeButton={false}
-              render={<Link to="/bookings" />}
-              className="rounded-full bg-[#E0522E] px-5 text-white hover:bg-[#C94422]"
-            >
-              <Ticket className="h-4 w-4" />
-              View My Bookings
-              <ArrowRight className="h-4 w-4" />
-            </Button>
-          ) : (
-            <Button
-              nativeButton={false}
-              render={<Link to="/auth" />}
-              className="rounded-full bg-[#E0522E] px-5 text-white hover:bg-[#C94422]"
-            >
-              Sign In to Browse & Book
-              <ArrowRight className="h-4 w-4" />
-            </Button>
-          )}
-          <span className="text-xs text-[#B6D5D1]">
-            Instant confirmation &middot; Free cancellation before event starts
-          </span>
-        </div>
-      </section>
-
+    <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
       {feedback && (
         <StatusAlert
           variant={feedback.variant}
@@ -241,27 +167,69 @@ export function EventsPage() {
         />
       )}
 
+      {/* Open Editorial Header */}
+      <header className="flex flex-col justify-between gap-4 border-b border-[#E5E0D8] pb-6 sm:flex-row sm:items-end">
+        <div className="min-w-0 space-y-1.5">
+          <p className="text-xs font-semibold tracking-[0.1em] text-[#0E4D46] uppercase">
+            Schedule
+          </p>
+          <h1 className="text-2xl font-semibold tracking-[-0.025em] text-[#141F1E] sm:text-3xl">
+            Upcoming events
+          </h1>
+          <p className="text-sm text-[#5A6866]">
+            {isAuthenticated && events.length > 0 ? (
+              <span className="tabular-nums">
+                {pagination.total} upcoming &middot; {totalSeatsOnPage} seats on
+                page &middot; from {formatCurrency(lowestPriceOnPage)}
+              </span>
+            ) : (
+              'Concerts, conferences, sports fixtures, and theatre performances.'
+            )}
+          </p>
+        </div>
+
+        <div className="flex shrink-0 items-center gap-2.5">
+          {isAuthenticated ? (
+            <Button
+              nativeButton={false}
+              variant="outline"
+              render={<Link to="/bookings" />}
+              className="h-9 rounded-md border-[#DDD6CA] bg-white px-4 text-xs font-medium text-[#141F1E] hover:bg-[#F3EFE7]"
+            >
+              My Bookings
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Button>
+          ) : (
+            <Button
+              nativeButton={false}
+              render={<Link to="/auth" />}
+              className="h-9 rounded-md bg-[#D94E2B] px-4 text-xs font-medium text-white hover:bg-[#BF4122]"
+            >
+              Sign in to book
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Button>
+          )}
+        </div>
+      </header>
+
       {!isAuthenticated ? (
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-[#E6DFD5] bg-white px-6 py-16 text-center shadow-xs">
-          <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EBF4F2] text-[#0E5A53]">
-            <Lock className="h-6 w-6" />
-          </span>
-          <h2 className="mt-4 text-xl font-bold text-[#122625]">
-            Sign in to view upcoming events
+        <section className="rounded-xl border border-[#E5E0D8] bg-white px-6 py-14 text-center">
+          <h2 className="text-lg font-semibold text-[#141F1E]">
+            Sign in to view the event schedule
           </h2>
-          <p className="mt-1.5 max-w-md text-sm text-[#5C6C6B]">
-            Event listings and ticket reservations are protected. Sign in or
-            create a free member account to explore live shows and book seats.
+          <p className="mx-auto mt-1.5 max-w-md text-sm text-[#5A6866]">
+            Upcoming event listings and ticket reservations require an active
+            session. Sign in or create a member account to continue.
           </p>
           <Button
             nativeButton={false}
             render={<Link to="/auth" />}
-            className="mt-5 rounded-full bg-[#E0522E] px-6 text-white hover:bg-[#C94422]"
+            className="mt-5 h-9 rounded-md bg-[#D94E2B] px-5 text-xs font-medium text-white hover:bg-[#BF4122]"
           >
-            Sign In or Register
-            <ArrowRight className="h-4 w-4" />
+            Sign in or Register
+            <ArrowRight className="h-3.5 w-3.5" />
           </Button>
-        </div>
+        </section>
       ) : (
         <>
           <EventFilters
@@ -272,37 +240,34 @@ export function EventsPage() {
 
           {loading ? (
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {[1, 2, 3].map((item) => (
+              {[1, 2, 3, 4, 5, 6].map((item) => (
                 <div
                   key={item}
-                  className="h-72 animate-pulse rounded-2xl border border-[#E6DFD5] bg-white/70"
+                  className="h-56 animate-pulse rounded-xl border border-[#E5E0D8] bg-white"
                 />
               ))}
             </div>
           ) : events.length === 0 ? (
-            <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[#D6CEC2] bg-white px-4 py-16 text-center">
-              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EBF4F2] text-[#0E5A53]">
-                <CalendarDays className="h-6 w-6" />
-              </span>
-              <h2 className="mt-3 text-lg font-bold text-[#122625]">
-                No matching events found
+            <div className="rounded-xl border border-dashed border-[#D6CEC2] bg-white px-4 py-14 text-center">
+              <h2 className="text-base font-semibold text-[#141F1E]">
+                No matching events
               </h2>
-              <p className="mt-1 max-w-sm text-sm text-[#5C6C6B]">
-                Try adjusting your search keywords, category, date range, or
-                price filters.
+              <p className="mt-1 text-sm text-[#5A6866]">
+                Adjust your search keywords, location, date range, or price
+                filters.
               </p>
               <Button
                 variant="outline"
                 size="sm"
-                className="mt-4 rounded-full border-[#0E5A53] text-[#0E5A53] hover:bg-[#EBF4F2]"
+                className="mt-4 h-8 rounded-md border-[#DDD6CA] text-xs"
                 onClick={handleResetFilters}
               >
-                Clear All Filters
+                Clear filters
               </Button>
             </div>
           ) : (
             <div className="space-y-6">
-              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 {events.map((event) => (
                   <EventCard
                     key={event.id}

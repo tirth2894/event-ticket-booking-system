@@ -1,31 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
-import {
-  BarChart3,
-  CalendarClock,
-  CalendarDays,
-  DollarSign,
-  MapPin,
-  Pencil,
-  Plus,
-  PlusCircle,
-  ShieldCheck,
-  Ticket,
-  Trash2,
-} from 'lucide-react';
+import { BarChart3, Pencil, Plus, PlusCircle, Trash2 } from 'lucide-react';
 import { AddSeatsDialog } from '@/components/AddSeatsDialog';
 import { EventFormDialog } from '@/components/EventFormDialog';
 import { EventSalesDialog } from '@/components/EventSalesDialog';
 import { PaginationControls } from '@/components/PaginationControls';
 import { StatusAlert } from '@/components/StatusAlert';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
 import {
   Dialog,
   DialogContent,
@@ -50,6 +30,7 @@ import {
   formatEventLocation,
   isEventStarted,
 } from '@/lib/formatters';
+import { cn } from '@/lib/utils';
 import { bookingService } from '@/services/bookingService';
 import {
   AdminStatsResponse,
@@ -178,46 +159,55 @@ export function AdminPage() {
     }
   };
 
-  const renderStatusBadge = (event: EventItem) => {
+  const renderStatusText = (event: EventItem) => {
     const started = isEventStarted(event.dateTime);
     const soldOut = event.seatsAvailable === 0;
 
     if (started) {
       return (
-        <Badge variant="secondary" className="bg-[#E5E0D8] text-[#52605F]">
+        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5A6866]">
+          <span className="h-1.5 w-1.5 rounded-full bg-[#9CA6A4]" />
           Past
-        </Badge>
+        </span>
       );
     }
     if (soldOut) {
-      return <Badge variant="destructive">Sold Out</Badge>;
+      return (
+        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#D94E2B]">
+          <span className="h-1.5 w-1.5 rounded-full bg-[#D94E2B]" />
+          Sold Out
+        </span>
+      );
     }
     return (
-      <Badge
-        variant="outline"
-        className="border-[#B2D8D3] bg-[#EBF4F2] font-semibold text-[#0E5A53]"
-      >
+      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#0E4D46]">
+        <span className="h-1.5 w-1.5 rounded-full bg-[#0E4D46]" />
         On Sale
-      </Badge>
+      </span>
     );
   };
 
   return (
-    <div className="mx-auto w-full max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
-      <div className="flex flex-col justify-between gap-4 rounded-2xl border border-[#E6DFD5] bg-white p-6 shadow-xs sm:flex-row sm:items-center">
+    <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
+      {feedback && (
+        <StatusAlert
+          variant={feedback.variant}
+          message={feedback.message}
+          onDismiss={() => setFeedback(null)}
+        />
+      )}
+
+      {/* Open Editorial Console Header */}
+      <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div className="min-w-0 space-y-1">
-          <div className="flex items-center gap-2">
-            <Badge className="gap-1 border border-[#B2D8D3] bg-[#EBF4F2] text-[#0E5A53] hover:bg-[#EBF4F2]">
-              <ShieldCheck className="h-3.5 w-3.5" />
-              Administrator Console
-            </Badge>
-          </div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-[#122625] sm:text-3xl">
+          <p className="text-xs font-semibold tracking-[0.1em] text-[#0E4D46] uppercase">
+            Administration
+          </p>
+          <h1 className="text-2xl font-semibold tracking-[-0.025em] text-[#141F1E] sm:text-3xl">
             Event &amp; Revenue Console
           </h1>
-          <p className="text-sm text-[#5C6C6B]">
-            Create, edit, delete events, release seats, and monitor sales
-            revenue.
+          <p className="text-sm text-[#5A6866]">
+            Manage event inventory, release additional seats, and track sales.
           </p>
         </div>
 
@@ -227,351 +217,310 @@ export function AdminPage() {
             setEditingEvent(null);
             setFormOpen(true);
           }}
-          className="shrink-0 rounded-full bg-[#E0522E] px-5 text-white shadow-xs hover:bg-[#C94422]"
+          className="h-9 shrink-0 rounded-md bg-[#D94E2B] px-4 text-xs font-medium text-white hover:bg-[#BF4122]"
         >
           <Plus className="h-4 w-4" />
           Add New Event
         </Button>
-      </div>
+      </header>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Card size="sm" className="border-[#E6DFD5] bg-white">
-          <CardHeader className="flex flex-row items-center justify-between">
-            <div>
-              <CardDescription className="font-medium text-[#5C6C6B]">
-                Total Events
-              </CardDescription>
-              <CardTitle className="mt-1 text-2xl font-extrabold text-[#122625]">
-                {stats.totals.totalEvents}
-              </CardTitle>
-            </div>
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F4F0E8] text-[#0E5A53]">
-              <CalendarDays className="h-5 w-5" />
-            </span>
-          </CardHeader>
-        </Card>
+      {/* Hairline KPI Strip */}
+      <dl className="grid grid-cols-2 gap-4 border-y border-[#E5E0D8] py-4 lg:grid-cols-4 lg:gap-0 lg:divide-x lg:divide-[#E5E0D8]">
+        <div className="lg:pr-6">
+          <dt className="text-xs font-medium text-[#5A6866]">Total Events</dt>
+          <dd className="mt-1 text-2xl font-semibold tabular-nums text-[#141F1E]">
+            {stats.totals.totalEvents}
+          </dd>
+        </div>
+        <div className="lg:px-6">
+          <dt className="text-xs font-medium text-[#5A6866]">
+            Upcoming / Open Seats
+          </dt>
+          <dd className="mt-1 text-2xl font-semibold tabular-nums text-[#141F1E]">
+            {stats.totals.upcomingEvents} &middot; {stats.totals.openSeats}
+          </dd>
+        </div>
+        <div className="lg:px-6">
+          <dt className="text-xs font-medium text-[#5A6866]">Tickets Sold</dt>
+          <dd className="mt-1 text-2xl font-semibold tabular-nums text-[#141F1E]">
+            {stats.totals.totalTicketsSold}
+          </dd>
+        </div>
+        <div className="lg:pl-6">
+          <dt className="text-xs font-medium text-[#5A6866]">Total Revenue</dt>
+          <dd className="mt-1 text-2xl font-semibold tabular-nums text-[#0E4D46]">
+            {formatCurrency(stats.totals.totalRevenue)}
+          </dd>
+        </div>
+      </dl>
 
-        <Card size="sm" className="border-[#B2D8D3] bg-[#EBF4F2]">
-          <CardHeader className="flex flex-row items-center justify-between">
-            <div>
-              <CardDescription className="font-medium text-[#0E5A53]">
-                Upcoming / Open Seats
-              </CardDescription>
-              <CardTitle className="mt-1 text-2xl font-extrabold text-[#0E423D]">
-                {stats.totals.upcomingEvents} &middot; {stats.totals.openSeats}
-              </CardTitle>
-            </div>
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-[#0E5A53] shadow-2xs">
-              <ShieldCheck className="h-5 w-5" />
-            </span>
-          </CardHeader>
-        </Card>
+      {/* Catalog Container */}
+      <section className="overflow-hidden rounded-xl border border-[#E5E0D8] bg-white">
+        {loading ? (
+          <div className="space-y-3 p-5">
+            {[1, 2, 3].map((item) => (
+              <div
+                key={item}
+                className="h-14 animate-pulse rounded-md bg-[#F3EFE7]"
+              />
+            ))}
+          </div>
+        ) : events.length === 0 ? (
+          <div className="px-4 py-14 text-center text-sm text-[#5A6866]">
+            No events created yet. Click &ldquo;Add New Event&rdquo; to publish
+            your first listing.
+          </div>
+        ) : (
+          <>
+            {/* Desktop Table */}
+            <div className="hidden lg:block">
+              <Table className="w-full table-fixed">
+                <TableHeader>
+                  <TableRow className="border-b border-[#E5E0D8] bg-[#FAF8F4] hover:bg-[#FAF8F4]">
+                    <TableHead className="w-[26%] pl-5 text-xs font-medium text-[#5A6866] whitespace-normal">
+                      Event
+                    </TableHead>
+                    <TableHead className="w-[24%] text-xs font-medium text-[#5A6866] whitespace-normal">
+                      Venue &amp; Schedule
+                    </TableHead>
+                    <TableHead className="w-[9%] text-xs font-medium text-[#5A6866]">
+                      Price
+                    </TableHead>
+                    <TableHead className="w-[8%] text-xs font-medium text-[#5A6866]">
+                      Open
+                    </TableHead>
+                    <TableHead className="w-[13%] text-xs font-medium text-[#5A6866]">
+                      Sales
+                    </TableHead>
+                    <TableHead className="w-[20%] pr-5 text-right text-xs font-medium text-[#5A6866]">
+                      Actions
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {events.map((event) => {
+                    const eventStats = stats.perEvent[event.id] ?? {
+                      ticketsSold: 0,
+                      bookingsCount: 0,
+                      totalRevenue: 0,
+                    };
 
-        <Card size="sm" className="border-[#F7C5B7] bg-[#FFF0EB]">
-          <CardHeader className="flex flex-row items-center justify-between">
-            <div>
-              <CardDescription className="font-medium text-[#B83B1D]">
-                Tickets Sold
-              </CardDescription>
-              <CardTitle className="mt-1 text-2xl font-extrabold text-[#8E2B14]">
-                {stats.totals.totalTicketsSold}
-              </CardTitle>
-            </div>
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-[#E0522E] shadow-2xs">
-              <Ticket className="h-5 w-5" />
-            </span>
-          </CardHeader>
-        </Card>
-
-        <Card size="sm" className="border-[#B2D8D3] bg-[#0E423D] text-white">
-          <CardHeader className="flex flex-row items-center justify-between">
-            <div>
-              <CardDescription className="font-medium text-[#C4DFDC]">
-                Total Revenue
-              </CardDescription>
-              <CardTitle className="mt-1 text-2xl font-extrabold text-white">
-                {formatCurrency(stats.totals.totalRevenue)}
-              </CardTitle>
-            </div>
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/15 text-[#FF9E85]">
-              <DollarSign className="h-5 w-5" />
-            </span>
-          </CardHeader>
-        </Card>
-      </div>
-
-      {feedback && (
-        <StatusAlert
-          variant={feedback.variant}
-          message={feedback.message}
-          onDismiss={() => setFeedback(null)}
-        />
-      )}
-
-      <Card className="border-[#E6DFD5] bg-white shadow-xs">
-        <CardHeader>
-          <CardTitle className="text-[#122625]">Event Catalog</CardTitle>
-          <CardDescription>
-            All scheduled and past events with live sales and seat availability.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {loading ? (
-            <div className="h-48 animate-pulse rounded-lg bg-[#F4F0E8]" />
-          ) : events.length === 0 ? (
-            <div className="py-10 text-center text-sm text-[#5C6C6B]">
-              No events created yet. Click &ldquo;Add New Event&rdquo; to create
-              your first event.
-            </div>
-          ) : (
-            <>
-              {/* Desktop Non-Scrolling Table */}
-              <div className="hidden lg:block">
-                <Table className="w-full table-fixed">
-                  <TableHeader>
-                    <TableRow className="bg-[#FAF8F5]">
-                      <TableHead className="w-[24%] whitespace-normal">
-                        Event
-                      </TableHead>
-                      <TableHead className="w-[22%] whitespace-normal">
-                        Venue &amp; Schedule
-                      </TableHead>
-                      <TableHead className="w-[10%]">Price</TableHead>
-                      <TableHead className="w-[9%]">Open</TableHead>
-                      <TableHead className="w-[14%]">Sales</TableHead>
-                      <TableHead className="w-[21%] text-right">
-                        Actions
-                      </TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {events.map((event) => {
-                      const eventStats = stats.perEvent[event.id] ?? {
-                        ticketsSold: 0,
-                        bookingsCount: 0,
-                        totalRevenue: 0,
-                      };
-
-                      return (
-                        <TableRow
-                          key={event.id}
-                          className="hover:bg-[#FAF8F5]/70"
-                        >
-                          <TableCell className="whitespace-normal">
-                            <div className="min-w-0 space-y-1.5">
-                              <p className="break-words font-semibold text-[#122625]">
-                                {event.name}
-                              </p>
-                              <div className="flex flex-wrap items-center gap-1.5">
-                                <Badge
-                                  variant="outline"
-                                  className={CATEGORY_STYLES[event.category]}
-                                >
-                                  {CATEGORY_LABELS[event.category]}
-                                </Badge>
-                                <span className="rounded bg-[#F4F0E8] px-2 py-0.5 font-mono text-[11px] font-medium text-[#425251]">
-                                  {event.eventCode}
-                                </span>
-                                {renderStatusBadge(event)}
-                              </div>
-                            </div>
-                          </TableCell>
-                          <TableCell className="whitespace-normal text-[#4D5D5C]">
-                            <div className="min-w-0 space-y-1">
-                              <p className="break-words text-sm font-medium text-[#122625]">
-                                {event.venue}
-                              </p>
-                              <p className="break-words text-xs text-[#5C6C6B]">
-                                {formatEventLocation(event)}
-                              </p>
-                              <p className="text-xs text-[#6B7A79]">
-                                {formatEventDateTime(event.dateTime)}
-                              </p>
-                            </div>
-                          </TableCell>
-                          <TableCell className="font-bold text-[#122625]">
-                            {formatCurrency(event.ticketPrice)}
-                          </TableCell>
-                          <TableCell className="font-semibold text-[#122625]">
-                            {event.seatsAvailable}
-                          </TableCell>
-                          <TableCell className="whitespace-normal">
-                            <div className="space-y-0.5">
-                              <p className="text-sm font-bold text-[#0E5A53]">
-                                {formatCurrency(eventStats.totalRevenue)}
-                              </p>
-                              <p className="text-xs text-[#5C6C6B]">
-                                {eventStats.ticketsSold} sold
-                              </p>
-                            </div>
-                          </TableCell>
-                          <TableCell className="text-right">
-                            <div className="inline-flex flex-wrap justify-end gap-1.5">
-                              <Button
-                                type="button"
-                                variant="outline"
-                                size="xs"
-                                className="border-[#F7C5B7] bg-[#FFF0EB] text-[#B83B1D] hover:bg-[#FDE1D8]"
-                                onClick={() => setSalesTarget(event)}
+                    return (
+                      <TableRow
+                        key={event.id}
+                        className="border-b border-[#EFEBE3] last:border-b-0 hover:bg-[#FAF8F4]/70"
+                      >
+                        <TableCell className="py-3.5 pl-5 whitespace-normal">
+                          <div className="min-w-0 space-y-1.5">
+                            <p className="break-words text-sm font-semibold text-[#141F1E]">
+                              {event.name}
+                            </p>
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span
+                                className={cn(
+                                  'inline-flex rounded-sm border px-1.5 py-0.5 text-[11px] font-medium',
+                                  CATEGORY_STYLES[event.category],
+                                )}
                               >
-                                <BarChart3 className="h-3.5 w-3.5" />
-                                Sales
-                              </Button>
-                              <Button
-                                type="button"
-                                variant="outline"
-                                size="xs"
-                                className="border-[#B2D8D3] bg-[#EBF4F2] text-[#0E5A53] hover:bg-[#D7EBE7]"
-                                onClick={() => setSeatsTarget(event)}
-                              >
-                                <PlusCircle className="h-3.5 w-3.5" />
-                                Seats
-                              </Button>
-                              <Button
-                                type="button"
-                                variant="outline"
-                                size="xs"
-                                onClick={() => {
-                                  setEditingEvent(event);
-                                  setFormOpen(true);
-                                }}
-                              >
-                                <Pencil className="h-3.5 w-3.5" />
-                                Edit
-                              </Button>
-                              <Button
-                                type="button"
-                                variant="destructive"
-                                size="xs"
-                                onClick={() => setDeleteTarget(event)}
-                              >
-                                <Trash2 className="h-3.5 w-3.5" />
-                                Delete
-                              </Button>
+                                {CATEGORY_LABELS[event.category]}
+                              </span>
+                              <span className="font-mono text-[11px] text-[#5A6866]">
+                                {event.eventCode}
+                              </span>
+                              {renderStatusText(event)}
                             </div>
-                          </TableCell>
-                        </TableRow>
-                      );
-                    })}
-                  </TableBody>
-                </Table>
-              </div>
-
-              {/* Mobile & Tablet Card Stack (Zero Horizontal Scroll) */}
-              <div className="space-y-3 lg:hidden">
-                {events.map((event) => {
-                  const eventStats = stats.perEvent[event.id] ?? {
-                    ticketsSold: 0,
-                    bookingsCount: 0,
-                    totalRevenue: 0,
-                  };
-
-                  return (
-                    <div
-                      key={event.id}
-                      className="space-y-3 rounded-xl border border-[#E6DFD5] bg-[#FAF8F5]/60 p-4"
-                    >
-                      <div className="flex flex-wrap items-start justify-between gap-2">
-                        <div className="min-w-0 space-y-1">
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            <Badge
-                              variant="outline"
-                              className={CATEGORY_STYLES[event.category]}
-                            >
-                              {CATEGORY_LABELS[event.category]}
-                            </Badge>
-                            <span className="rounded bg-[#EFEAE1] px-2 py-0.5 font-mono text-[11px] font-medium text-[#425251]">
-                              {event.eventCode}
-                            </span>
                           </div>
-                          <h3 className="break-words font-bold text-[#122625]">
-                            {event.name}
-                          </h3>
+                        </TableCell>
+                        <TableCell className="py-3.5 whitespace-normal">
+                          <div className="min-w-0 space-y-0.5">
+                            <p className="break-words text-sm text-[#141F1E]">
+                              {event.venue}
+                            </p>
+                            <p className="break-words text-xs text-[#5A6866]">
+                              {formatEventLocation(event)}
+                            </p>
+                            <p className="text-xs tabular-nums text-[#73807E]">
+                              {formatEventDateTime(event.dateTime)}
+                            </p>
+                          </div>
+                        </TableCell>
+                        <TableCell className="text-sm font-medium tabular-nums text-[#141F1E]">
+                          {formatCurrency(event.ticketPrice)}
+                        </TableCell>
+                        <TableCell className="text-sm tabular-nums text-[#141F1E]">
+                          {event.seatsAvailable}
+                        </TableCell>
+                        <TableCell className="whitespace-normal">
+                          <div className="space-y-0.5">
+                            <p className="text-sm font-semibold tabular-nums text-[#0E4D46]">
+                              {formatCurrency(eventStats.totalRevenue)}
+                            </p>
+                            <p className="text-xs tabular-nums text-[#5A6866]">
+                              {eventStats.ticketsSold} sold
+                            </p>
+                          </div>
+                        </TableCell>
+                        <TableCell className="pr-5 text-right">
+                          <div className="inline-flex flex-wrap justify-end gap-1">
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="xs"
+                              className="h-7 rounded-md px-2 text-xs text-[#141F1E] hover:bg-[#F3EFE7]"
+                              onClick={() => setSalesTarget(event)}
+                            >
+                              <BarChart3 className="h-3.5 w-3.5" />
+                              Sales
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="xs"
+                              className="h-7 rounded-md px-2 text-xs text-[#0E4D46] hover:bg-[#EBF3F1]"
+                              onClick={() => setSeatsTarget(event)}
+                            >
+                              <PlusCircle className="h-3.5 w-3.5" />
+                              Seats
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="xs"
+                              className="h-7 rounded-md px-2 text-xs text-[#5A6866] hover:bg-[#F3EFE7] hover:text-[#141F1E]"
+                              onClick={() => {
+                                setEditingEvent(event);
+                                setFormOpen(true);
+                              }}
+                            >
+                              <Pencil className="h-3.5 w-3.5" />
+                              Edit
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="xs"
+                              className="h-7 rounded-md px-2 text-xs text-[#D94E2B] hover:bg-[#FDF0EC] hover:text-[#B53B1D]"
+                              onClick={() => setDeleteTarget(event)}
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                              Delete
+                            </Button>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
+                </TableBody>
+              </Table>
+            </div>
+
+            {/* Mobile & Tablet Stacked Rows */}
+            <div className="divide-y divide-[#EFEBE3] lg:hidden">
+              {events.map((event) => {
+                const eventStats = stats.perEvent[event.id] ?? {
+                  ticketsSold: 0,
+                  bookingsCount: 0,
+                  totalRevenue: 0,
+                };
+
+                return (
+                  <div key={event.id} className="space-y-3 p-4">
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <div className="min-w-0 space-y-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span
+                            className={cn(
+                              'inline-flex rounded-sm border px-1.5 py-0.5 text-[11px] font-medium',
+                              CATEGORY_STYLES[event.category],
+                            )}
+                          >
+                            {CATEGORY_LABELS[event.category]}
+                          </span>
+                          <span className="font-mono text-[11px] text-[#5A6866]">
+                            {event.eventCode}
+                          </span>
                         </div>
-                        {renderStatusBadge(event)}
+                        <h3 className="break-words text-base font-semibold text-[#141F1E]">
+                          {event.name}
+                        </h3>
+                      </div>
+                      {renderStatusText(event)}
+                    </div>
+
+                    <p className="break-words text-xs text-[#5A6866]">
+                      {formatEventDateTime(event.dateTime)} &middot;{' '}
+                      {[event.venue, formatEventLocation(event)]
+                        .filter(Boolean)
+                        .join(', ')}
+                    </p>
+
+                    <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                      <div className="flex flex-wrap items-center gap-3 text-xs tabular-nums">
+                        <span className="text-sm font-semibold text-[#141F1E]">
+                          {formatCurrency(event.ticketPrice)}
+                        </span>
+                        <span className="text-[#5A6866]">
+                          {event.seatsAvailable} open
+                        </span>
+                        <span className="font-medium text-[#0E4D46]">
+                          {eventStats.ticketsSold} sold (
+                          {formatCurrency(eventStats.totalRevenue)})
+                        </span>
                       </div>
 
-                      <div className="space-y-1 text-xs text-[#4D5D5C]">
-                        <p className="flex items-start gap-1.5 break-words">
-                          <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0E5A53]" />
-                          <span>
-                            {[event.venue, formatEventLocation(event)]
-                              .filter(Boolean)
-                              .join(' • ')}
-                          </span>
-                        </p>
-                        <p className="flex items-center gap-1.5">
-                          <CalendarClock className="h-3.5 w-3.5 shrink-0 text-[#E0522E]" />
-                          {formatEventDateTime(event.dateTime)}
-                        </p>
-                      </div>
-
-                      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E6DFD5] pt-3">
-                        <div className="flex flex-wrap items-center gap-3 text-xs">
-                          <span className="text-sm font-extrabold text-[#122625]">
-                            {formatCurrency(event.ticketPrice)}
-                          </span>
-                          <span className="font-semibold text-[#0E5A53]">
-                            {event.seatsAvailable} open
-                          </span>
-                          <span className="font-bold text-[#0E423D]">
-                            {eventStats.ticketsSold} sold (
-                            {formatCurrency(eventStats.totalRevenue)})
-                          </span>
-                        </div>
-
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="xs"
-                            className="border-[#F7C5B7] bg-[#FFF0EB] text-[#B83B1D] hover:bg-[#FDE1D8]"
-                            onClick={() => setSalesTarget(event)}
-                          >
-                            <BarChart3 className="h-3.5 w-3.5" />
-                            Sales
-                          </Button>
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="xs"
-                            className="border-[#B2D8D3] bg-[#EBF4F2] text-[#0E5A53] hover:bg-[#D7EBE7]"
-                            onClick={() => setSeatsTarget(event)}
-                          >
-                            <PlusCircle className="h-3.5 w-3.5" />
-                            Seats
-                          </Button>
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="xs"
-                            onClick={() => {
-                              setEditingEvent(event);
-                              setFormOpen(true);
-                            }}
-                          >
-                            <Pencil className="h-3.5 w-3.5" />
-                            Edit
-                          </Button>
-                          <Button
-                            type="button"
-                            variant="destructive"
-                            size="xs"
-                            onClick={() => setDeleteTarget(event)}
-                          >
-                            <Trash2 className="h-3.5 w-3.5" />
-                            Delete
-                          </Button>
-                        </div>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="xs"
+                          className="h-7 rounded-md border-[#DDD6CA] text-xs"
+                          onClick={() => setSalesTarget(event)}
+                        >
+                          <BarChart3 className="h-3.5 w-3.5" />
+                          Sales
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="xs"
+                          className="h-7 rounded-md border-[#DDD6CA] text-xs text-[#0E4D46]"
+                          onClick={() => setSeatsTarget(event)}
+                        >
+                          <PlusCircle className="h-3.5 w-3.5" />
+                          Seats
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="xs"
+                          className="h-7 rounded-md border-[#DDD6CA] text-xs"
+                          onClick={() => {
+                            setEditingEvent(event);
+                            setFormOpen(true);
+                          }}
+                        >
+                          <Pencil className="h-3.5 w-3.5" />
+                          Edit
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="xs"
+                          className="h-7 rounded-md border-[#F4C7BA] bg-[#FDF0EC] text-xs text-[#B53B1D]"
+                          onClick={() => setDeleteTarget(event)}
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                          Delete
+                        </Button>
                       </div>
                     </div>
-                  );
-                })}
-              </div>
-            </>
-          )}
-        </CardContent>
-      </Card>
+                  </div>
+                );
+              })}
+            </div>
+          </>
+        )}
+      </section>
 
       <PaginationControls
         pagination={pagination}

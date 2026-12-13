@@ -1,25 +1,6 @@
-import {
-  CalendarClock,
-  MapPin,
-  Mic2,
-  Music,
-  Theater,
-  Ticket,
-  Trophy,
-  Users,
-} from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
+import { Calendar, MapPin } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
-import {
-  CATEGORY_BAR_COLORS,
-  CATEGORY_ICON_BG,
   CATEGORY_LABELS,
   CATEGORY_STYLES,
   formatCurrency,
@@ -28,133 +9,103 @@ import {
   isEventStarted,
 } from '@/lib/formatters';
 import { cn } from '@/lib/utils';
-import { EventCategory, EventItem } from '@/types';
+import { EventItem } from '@/types';
 
 interface EventCardProps {
   event: EventItem;
   onBook: (event: EventItem) => void;
 }
 
-const CATEGORY_ICONS: Record<EventCategory, typeof Music> = {
-  concert: Music,
-  conference: Mic2,
-  sports: Trophy,
-  theatre: Theater,
-};
-
 export function EventCard({ event, onBook }: EventCardProps) {
   const soldOut = event.seatsAvailable <= 0;
   const started = isEventStarted(event.dateTime);
   const disabled = soldOut || started;
   const lowAvailability = !soldOut && !started && event.seatsAvailable <= 10;
-  const CategoryIcon = CATEGORY_ICONS[event.category];
 
   let buttonLabel = 'Book Tickets';
   if (started) buttonLabel = 'Event Started';
   else if (soldOut) buttonLabel = 'Sold Out';
 
   return (
-    <Card className="group relative flex h-full flex-col justify-between overflow-hidden border-[#E6DFD5] bg-white pt-0 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0E5A53]/35 hover:shadow-md">
-      {/* Category Color Accent Bar */}
-      <div className={cn('h-1.5 w-full', CATEGORY_BAR_COLORS[event.category])} />
+    <article className="group flex h-full flex-col justify-between rounded-xl border border-[#E5E0D8] bg-white p-5 transition-colors hover:border-[#0E4D46]/45">
+      <div>
+        {/* Category & Event Code */}
+        <div className="flex items-center justify-between gap-2">
+          <span
+            className={cn(
+              'inline-flex items-center rounded-sm border px-2 py-0.5 text-[11px] font-medium',
+              CATEGORY_STYLES[event.category],
+            )}
+          >
+            {CATEGORY_LABELS[event.category]}
+          </span>
+          <span className="font-mono text-[11px] text-[#5A6866]">
+            {event.eventCode}
+          </span>
+        </div>
 
-      <div className="flex-1 pt-4">
-        <CardHeader className="space-y-3">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <span
-                className={cn(
-                  'flex h-7 w-7 items-center justify-center rounded-lg',
-                  CATEGORY_ICON_BG[event.category],
-                )}
-              >
-                <CategoryIcon className="h-4 w-4" />
-              </span>
-              <Badge
-                variant="outline"
-                className={CATEGORY_STYLES[event.category]}
-              >
-                {CATEGORY_LABELS[event.category]}
-              </Badge>
-            </div>
-            <span className="rounded-md bg-[#F4F0E8] px-2 py-0.5 font-mono text-[11px] font-medium text-[#52605F]">
-              {event.eventCode}
+        {/* Title */}
+        <h2 className="mt-3 line-clamp-2 text-[17px] font-semibold leading-snug tracking-tight text-[#141F1E]">
+          {event.name}
+        </h2>
+
+        {/* Schedule & Venue */}
+        <div className="mt-3.5 space-y-2 text-sm text-[#5A6866]">
+          <div className="flex items-center gap-2">
+            <Calendar className="h-3.5 w-3.5 shrink-0 text-[#5A6866]" />
+            <span className="tabular-nums text-[13px] font-medium text-[#141F1E]/85">
+              {formatEventDateTime(event.dateTime)}
             </span>
           </div>
 
-          <CardTitle className="line-clamp-2 text-lg font-bold leading-snug text-[#122625] transition-colors group-hover:text-[#0E5A53]">
-            {event.name}
-          </CardTitle>
-        </CardHeader>
-
-        <CardContent className="mt-3 space-y-2.5 text-sm text-[#4D5D5C]">
-          <div className="flex items-start gap-2.5">
-            <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#0E5A53]" />
+          <div className="flex items-start gap-2">
+            <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#5A6866]" />
             <div className="min-w-0">
-              <p className="line-clamp-1 font-medium text-[#122625]">
+              <p className="line-clamp-1 text-[13px] font-medium text-[#141F1E]/85">
                 {event.venue}
               </p>
-              <p className="line-clamp-1 text-xs text-[#6B7A79]">
+              <p className="line-clamp-1 text-xs text-[#5A6866]">
                 {formatEventLocation(event)}
               </p>
             </div>
           </div>
-
-          <div className="flex items-center gap-2.5">
-            <CalendarClock className="h-4 w-4 shrink-0 text-[#E0522E]" />
-            <span>{formatEventDateTime(event.dateTime)}</span>
-          </div>
-
-          {/* Ticket Stub Dashed Divider */}
-          <div className="my-3 border-t border-dashed border-[#E2DBD0]" />
-
-          <div className="flex items-center justify-between pt-0.5">
-            <div className="flex items-center gap-1.5">
-              <Users className="h-4 w-4 text-[#0E5A53]" />
-              {soldOut ? (
-                <Badge variant="destructive" className="font-semibold">
-                  Sold Out
-                </Badge>
-              ) : lowAvailability ? (
-                <Badge
-                  variant="outline"
-                  className="border-[#F7C5B7] bg-[#FFF0EB] font-semibold text-[#B83B1D]"
-                >
-                  Only {event.seatsAvailable} left
-                </Badge>
-              ) : (
-                <span className="text-xs font-semibold text-[#0E5A53]">
-                  {event.seatsAvailable} seats left
-                </span>
-              )}
-            </div>
-
-            <div className="text-right">
-              <span className="text-xl font-extrabold text-[#122625]">
-                {formatCurrency(event.ticketPrice)}
-              </span>
-              <span className="ml-1 text-xs text-[#6B7A79]">/ seat</span>
-            </div>
-          </div>
-        </CardContent>
+        </div>
       </div>
 
-      <CardFooter className="mt-4 border-t border-[#F0EAE0] bg-[#FAF8F5] py-3">
+      {/* Price, Availability & Action */}
+      <div className="mt-5 flex items-end justify-between gap-3 border-t border-[#EFEBE3] pt-4">
+        <div>
+          <p className="text-lg font-bold tabular-nums leading-none text-[#141F1E]">
+            {formatCurrency(event.ticketPrice)}
+          </p>
+          <p
+            className={cn(
+              'mt-1.5 text-xs font-medium tabular-nums',
+              soldOut || lowAvailability ? 'text-[#D94E2B]' : 'text-[#0E4D46]',
+            )}
+          >
+            {soldOut
+              ? 'No seats remaining'
+              : lowAvailability
+                ? `Only ${event.seatsAvailable} left`
+                : `${event.seatsAvailable} seats left`}
+          </p>
+        </div>
+
         <Button
           type="button"
-          className={cn(
-            'h-9 w-full rounded-xl font-semibold transition-colors',
-            disabled
-              ? 'bg-[#E5E0D8] text-[#6E7B7A]'
-              : 'bg-[#E0522E] text-white shadow-xs hover:bg-[#C94422]',
-          )}
           disabled={disabled}
           onClick={() => onBook(event)}
+          className={cn(
+            'h-9 rounded-md px-4 text-xs font-medium transition-colors',
+            disabled
+              ? 'bg-[#EFEBE3] text-[#5A6866]'
+              : 'bg-[#D94E2B] text-white hover:bg-[#BF4122]',
+          )}
         >
-          <Ticket className="h-4 w-4" />
           {buttonLabel}
         </Button>
-      </CardFooter>
-    </Card>
+      </div>
+    </article>
   );
 }
