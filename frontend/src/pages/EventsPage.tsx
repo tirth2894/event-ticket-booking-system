@@ -95,6 +95,15 @@ export function EventsPage() {
             });
 
         if (requestId !== requestSeqRef.current) return;
+        if (
+          result.items.length === 0 &&
+          targetPage > 1 &&
+          result.pagination.totalPages >= 1 &&
+          targetPage > result.pagination.totalPages
+        ) {
+          setPage(result.pagination.totalPages);
+          return;
+        }
         setEvents(result.items);
         setPagination(result.pagination);
       } catch (err) {

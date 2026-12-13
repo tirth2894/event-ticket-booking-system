@@ -32,13 +32,13 @@ export function BookTicketsDialog({
   onOpenChange,
   onConfirm,
 }: BookTicketsDialogProps) {
-  const [tickets, setTickets] = useState(1);
+  const [ticketsInput, setTicketsInput] = useState('1');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (open) {
-      setTickets(1);
+      setTicketsInput('1');
       setError(null);
     }
   }, [open, event?.id]);
@@ -46,24 +46,27 @@ export function BookTicketsDialog({
   if (!event) return null;
 
   const maxSeats = event.seatsAvailable;
+  const parsedTickets = Number(ticketsInput);
+  const tickets =
+    Number.isInteger(parsedTickets) && parsedTickets >= 1 ? parsedTickets : 0;
   const totalPrice = event.ticketPrice * tickets;
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);
 
-    if (!Number.isInteger(tickets) || tickets < 1) {
+    if (!Number.isInteger(parsedTickets) || parsedTickets < 1) {
       setError('Please select at least 1 whole ticket.');
       return;
     }
-    if (tickets > maxSeats) {
+    if (parsedTickets > maxSeats) {
       setError(`Only ${maxSeats} seat(s) available.`);
       return;
     }
 
     setSubmitting(true);
     try {
-      await onConfirm(event.id, tickets);
+      await onConfirm(event.id, parsedTickets);
       onOpenChange(false);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Booking failed.');
@@ -76,8 +79,8 @@ export function BookTicketsDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-[#122625]">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#FFF0EB] text-[#E0522E]">
+          <DialogTitle className="flex items-center gap-2 text-[#141F1E]">
+            <span className="flex h-8 w-8 items-center justify-center rounded-md bg-[#FDF0EC] text-[#D94E2B]">
               <Ticket className="h-4 w-4" />
             </span>
             Reserve Your Tickets
@@ -96,28 +99,30 @@ export function BookTicketsDialog({
             />
           )}
 
-          <div className="rounded-xl border border-[#E6DFD5] bg-[#FAF8F5] p-3.5 text-sm">
+          <div className="rounded-md border border-[#E5E0D8] bg-[#FAF8F4] p-3.5 text-sm">
             <div className="flex justify-between gap-2">
-              <span className="text-[#5C6C6B]">Venue</span>
-              <span className="text-right font-medium text-[#122625]">
+              <span className="text-[#5A6866]">Venue</span>
+              <span className="text-right font-medium text-[#141F1E]">
                 {event.venue}
               </span>
             </div>
             <div className="mt-1.5 flex justify-between gap-2">
-              <span className="text-[#5C6C6B]">Location</span>
-              <span className="text-right font-medium text-[#122625]">
+              <span className="text-[#5A6866]">Location</span>
+              <span className="text-right font-medium text-[#141F1E]">
                 {formatEventLocation(event)}
               </span>
             </div>
             <div className="mt-1.5 flex justify-between">
-              <span className="text-[#5C6C6B]">Price per ticket</span>
-              <span className="font-semibold text-[#122625]">
+              <span className="text-[#5A6866]">Price per ticket</span>
+              <span className="font-semibold tabular-nums text-[#141F1E]">
                 {formatCurrency(event.ticketPrice)}
               </span>
             </div>
             <div className="mt-1.5 flex justify-between">
-              <span className="text-[#5C6C6B]">Seats available</span>
-              <span className="font-semibold text-[#0E5A53]">{maxSeats}</span>
+              <span className="text-[#5A6866]">Seats available</span>
+              <span className="font-semibold tabular-nums text-[#0E4D46]">
+                {maxSeats}
+              </span>
             </div>
           </div>
 
@@ -129,7 +134,9 @@ export function BookTicketsDialog({
                 variant="outline"
                 size="icon"
                 disabled={tickets <= 1 || submitting}
-                onClick={() => setTickets((prev) => Math.max(1, prev - 1))}
+                onClick={() =>
+                  setTicketsInput(String(Math.max(1, (tickets || 1) - 1)))
+                }
                 aria-label="Decrease tickets"
               >
                 <Minus className="h-4 w-4" />
@@ -140,12 +147,14 @@ export function BookTicketsDialog({
                 min={1}
                 max={maxSeats}
                 step={1}
-                value={tickets}
-                onChange={(e) => {
-                  const parsed = Number(e.target.value);
-                  setTickets(Number.isNaN(parsed) ? 1 : parsed);
+                value={ticketsInput}
+                onChange={(e) => setTicketsInput(e.target.value)}
+                onBlur={() => {
+                  if (!Number.isInteger(parsedTickets) || parsedTickets < 1) {
+                    setTicketsInput('1');
+                  }
                 }}
-                className="text-center font-bold text-[#122625]"
+                className="text-center font-bold tabular-nums text-[#141F1E]"
               />
               <Button
                 type="button"
@@ -153,7 +162,9 @@ export function BookTicketsDialog({
                 size="icon"
                 disabled={tickets >= maxSeats || submitting}
                 onClick={() =>
-                  setTickets((prev) => Math.min(maxSeats, prev + 1))
+                  setTicketsInput(
+                    String(Math.min(maxSeats, (tickets || 0) + 1)),
+                  )
                 }
                 aria-label="Increase tickets"
               >

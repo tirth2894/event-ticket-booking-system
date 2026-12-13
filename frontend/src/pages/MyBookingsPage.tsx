@@ -79,6 +79,15 @@ export function MyBookingsPage() {
           activeStatus === 'all' ? undefined : activeStatus,
         );
         if (requestId !== requestSeqRef.current) return;
+        if (
+          result.items.length === 0 &&
+          targetPage > 1 &&
+          result.pagination.totalPages >= 1 &&
+          targetPage > result.pagination.totalPages
+        ) {
+          setPage(result.pagination.totalPages);
+          return;
+        }
         setBookings(result.items);
         setPagination(result.pagination);
         setSummary(result.summary);

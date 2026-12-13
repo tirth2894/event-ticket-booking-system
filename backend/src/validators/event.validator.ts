@@ -49,11 +49,13 @@ export const createEventSchema = z
     ticketPrice: z
       .number({ required_error: 'Ticket price is required' })
       .finite('Ticket price must be a finite number')
-      .min(0, 'Ticket price cannot be negative'),
+      .min(0, 'Ticket price cannot be negative')
+      .max(1_000_000, 'Ticket price cannot exceed 1,000,000'),
     seatsAvailable: z
       .number({ required_error: 'Seats available is required' })
       .int('Seats available must be a whole number')
-      .min(0, 'Seats available cannot be negative'),
+      .min(0, 'Seats available cannot be negative')
+      .max(1_000_000, 'Seats available cannot exceed 1,000,000'),
   })
   .strict();
 
@@ -67,7 +69,8 @@ export const addSeatsSchema = z
     seats: z
       .number({ required_error: 'Seats count is required' })
       .int('Seats must be a whole number')
-      .min(1, 'Seats to add must be at least 1'),
+      .min(1, 'Seats to add must be at least 1')
+      .max(1_000_000, 'Seats to add cannot exceed 1,000,000'),
   })
   .strict();
 
@@ -77,24 +80,49 @@ export const listEventsQuerySchema = z
   })
   .merge(paginationQuerySchema);
 
+function emptyToUndefined(value: unknown): unknown {
+  if (typeof value === 'string' && value.trim() === '') {
+    return undefined;
+  }
+  return value;
+}
+
 export const searchEventsQuerySchema = z
   .object({
-    name: z.string().trim().max(100).optional(),
-    venue: z.string().trim().max(100).optional(),
-    city: z.string().trim().max(100).optional(),
-    state: z.string().trim().max(100).optional(),
-    country: z.string().trim().max(100).optional(),
-    category: z.enum(EVENT_CATEGORIES).optional(),
-    startDate: z
-      .string()
-      .refine((val) => !Number.isNaN(Date.parse(val)), 'Invalid startDate')
-      .optional(),
-    endDate: z
-      .string()
-      .refine((val) => !Number.isNaN(Date.parse(val)), 'Invalid endDate')
-      .optional(),
-    minPrice: z.coerce.number().finite().min(0).optional(),
-    maxPrice: z.coerce.number().finite().min(0).optional(),
+    name: z.preprocess(emptyToUndefined, z.string().trim().max(100).optional()),
+    venue: z.preprocess(emptyToUndefined, z.string().trim().max(100).optional()),
+    city: z.preprocess(emptyToUndefined, z.string().trim().max(100).optional()),
+    state: z.preprocess(emptyToUndefined, z.string().trim().max(100).optional()),
+    country: z.preprocess(
+      emptyToUndefined,
+      z.string().trim().max(100).optional(),
+    ),
+    category: z.preprocess(
+      emptyToUndefined,
+      z.enum(EVENT_CATEGORIES).optional(),
+    ),
+    startDate: z.preprocess(
+      emptyToUndefined,
+      z
+        .string()
+        .refine((val) => !Number.isNaN(Date.parse(val)), 'Invalid startDate')
+        .optional(),
+    ),
+    endDate: z.preprocess(
+      emptyToUndefined,
+      z
+        .string()
+        .refine((val) => !Number.isNaN(Date.parse(val)), 'Invalid endDate')
+        .optional(),
+    ),
+    minPrice: z.preprocess(
+      emptyToUndefined,
+      z.coerce.number().finite().min(0).optional(),
+    ),
+    maxPrice: z.preprocess(
+      emptyToUndefined,
+      z.coerce.number().finite().min(0).optional(),
+    ),
   })
   .merge(paginationQuerySchema);
 

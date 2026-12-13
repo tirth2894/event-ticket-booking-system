@@ -114,6 +114,52 @@ describe('Auth API (/api/auth)', () => {
       expect(response.status).toBe(400);
       expect(response.body.success).toBe(false);
     });
+
+    it('persists phone, city, and country profile details on register and login', async () => {
+      const { response, credentials } = await registerUser(app, {
+        name: 'Priya Nair',
+        email: 'priya@example.com',
+        phone: '+91 98765 43210',
+        city: 'Mumbai',
+        country: 'India',
+        password: 'SecurePassword123!',
+      });
+
+      expect(response.status).toBe(201);
+      expect(response.body.data.user).toMatchObject({
+        name: 'Priya Nair',
+        email: 'priya@example.com',
+        phone: '+91 98765 43210',
+        city: 'Mumbai',
+        country: 'India',
+      });
+
+      const loginRes = await request(app).post('/api/auth/login').send({
+        email: credentials.email,
+        password: credentials.password,
+      });
+
+      expect(loginRes.status).toBe(200);
+      expect(loginRes.body.data.user).toMatchObject({
+        phone: '+91 98765 43210',
+        city: 'Mumbai',
+        country: 'India',
+      });
+    });
+
+    it('rejects malformed phone numbers during registration', async () => {
+      const shortPhone = await registerUser(app, {
+        phone: '123',
+      });
+      expect(shortPhone.response.status).toBe(400);
+      expect(shortPhone.response.body.success).toBe(false);
+
+      const lettersPhone = await registerUser(app, {
+        phone: 'not-a-phone',
+      });
+      expect(lettersPhone.response.status).toBe(400);
+      expect(lettersPhone.response.body.success).toBe(false);
+    });
   });
 
   describe('POST /api/auth/login', () => {

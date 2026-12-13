@@ -4,6 +4,9 @@ export interface User {
   id: string;
   name: string;
   email: string;
+  phone?: string;
+  city?: string;
+  country?: string;
   role: UserRole;
 }
 
@@ -72,6 +75,9 @@ export interface LoginPayload {
 export interface RegisterPayload {
   name: string;
   email: string;
+  phone?: string;
+  city?: string;
+  country?: string;
   password: string;
 }
 
@@ -127,6 +133,7 @@ export interface EventAttendeeBooking {
     id?: string;
     name: string;
     email: string;
+    phone?: string;
   } | null;
   tickets: number;
   totalPrice: number;

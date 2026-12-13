@@ -6,7 +6,8 @@ export const bookTicketsSchema = z
     tickets: z
       .number({ required_error: 'Number of tickets is required' })
       .int('Number of tickets must be a whole number')
-      .min(1, 'Number of tickets must be at least 1'),
+      .min(1, 'Number of tickets must be at least 1')
+      .max(100_000, 'Cannot exceed 100,000 tickets per booking'),
   })
   .strict();
 

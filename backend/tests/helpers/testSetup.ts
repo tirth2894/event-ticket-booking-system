@@ -10,6 +10,9 @@ let mongoServer: MongoMemoryServer | null = null;
 export interface TestUserCredentials {
   name: string;
   email: string;
+  phone?: string;
+  city?: string;
+  country?: string;
   password: string;
   role?: 'user' | 'admin';
 }
@@ -94,6 +97,9 @@ export async function registerUser(
     name: overrides.name ?? 'Test User',
     email: overrides.email ?? `user-${suffix}@example.com`,
     password: overrides.password ?? 'Password123!',
+    ...(overrides.phone !== undefined ? { phone: overrides.phone } : {}),
+    ...(overrides.city !== undefined ? { city: overrides.city } : {}),
+    ...(overrides.country !== undefined ? { country: overrides.country } : {}),
   };
 
   if (overrides.role === 'admin') {

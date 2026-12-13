@@ -24,21 +24,48 @@ interface AuthContextValue {
 const STORAGE_USER_KEY = 'stagepass_user';
 const STORAGE_TOKEN_KEY = 'token';
 
-function loadStoredUser(): User | null {
+function isValidStoredUser(value: unknown): value is User {
+  if (!value || typeof value !== 'object') return false;
+  const candidate = value as Record<string, unknown>;
+  return (
+    typeof candidate.id === 'string' &&
+    typeof candidate.name === 'string' &&
+    typeof candidate.email === 'string' &&
+    (candidate.role === 'user' || candidate.role === 'admin')
+  );
+}
+
+function loadStoredSession(): { user: User | null; token: string | null } {
   try {
-    const raw = localStorage.getItem(STORAGE_USER_KEY);
-    return raw ? (JSON.parse(raw) as User) : null;
+    const rawUser = localStorage.getItem(STORAGE_USER_KEY);
+    const token = localStorage.getItem(STORAGE_TOKEN_KEY);
+    if (!rawUser || !token) {
+      localStorage.removeItem(STORAGE_USER_KEY);
+      localStorage.removeItem(STORAGE_TOKEN_KEY);
+      return { user: null, token: null };
+    }
+    const parsed: unknown = JSON.parse(rawUser);
+    if (!isValidStoredUser(parsed)) {
+      localStorage.removeItem(STORAGE_USER_KEY);
+      localStorage.removeItem(STORAGE_TOKEN_KEY);
+      return { user: null, token: null };
+    }
+    return { user: parsed, token };
   } catch {
-    return null;
+    localStorage.removeItem(STORAGE_USER_KEY);
+    localStorage.removeItem(STORAGE_TOKEN_KEY);
+    return { user: null, token: null };
   }
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(() => loadStoredUser());
-  const [token, setToken] = useState<string | null>(() =>
-    localStorage.getItem(STORAGE_TOKEN_KEY),
+  const [user, setUser] = useState<User | null>(
+    () => loadStoredSession().user,
+  );
+  const [token, setToken] = useState<string | null>(
+    () => loadStoredSession().token,
   );
 
   const persistSession = useCallback((nextUser: User, nextToken: string) => {

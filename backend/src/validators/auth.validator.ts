@@ -1,5 +1,12 @@
 import { z } from 'zod';
 
+const phoneRegex = /^\+?[0-9][0-9\s()-]{6,19}$/;
+
+function hasValidDigitCount(value: string): boolean {
+  const digits = value.replace(/\D/g, '');
+  return digits.length >= 7 && digits.length <= 15;
+}
+
 export const registerSchema = z
   .object({
     name: z
@@ -13,6 +20,27 @@ export const registerSchema = z
       .toLowerCase()
       .email('Invalid email address')
       .max(255),
+    phone: z
+      .string()
+      .trim()
+      .regex(phoneRegex, 'Please enter a valid phone number')
+      .refine(
+        hasValidDigitCount,
+        'Phone number must contain between 7 and 15 digits',
+      )
+      .optional(),
+    city: z
+      .string()
+      .trim()
+      .min(1, 'City cannot be empty')
+      .max(100, 'City must be at most 100 characters')
+      .optional(),
+    country: z
+      .string()
+      .trim()
+      .min(1, 'Country cannot be empty')
+      .max(100, 'Country must be at most 100 characters')
+      .optional(),
     password: z
       .string({ required_error: 'Password is required' })
       .min(8, 'Password must be at least 8 characters')

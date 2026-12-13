@@ -93,6 +93,15 @@ export function AdminPage() {
         bookingService.getAdminStats(),
       ]);
       if (requestId !== requestSeqRef.current) return;
+      if (
+        eventsResult.items.length === 0 &&
+        targetPage > 1 &&
+        eventsResult.pagination.totalPages >= 1 &&
+        targetPage > eventsResult.pagination.totalPages
+      ) {
+        setPage(eventsResult.pagination.totalPages);
+        return;
+      }
       setEvents(eventsResult.items);
       setPagination(eventsResult.pagination);
       setStats(statsResult);

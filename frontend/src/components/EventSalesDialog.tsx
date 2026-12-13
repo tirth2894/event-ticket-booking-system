@@ -131,7 +131,9 @@ export function EventSalesDialog({
                           {booking.user?.name ?? 'User'}
                         </p>
                         <p className="truncate text-xs text-[#5A6866]">
-                          {booking.user?.email ?? ''} &middot;{' '}
+                          {booking.user?.email ?? ''}
+                          {booking.user?.phone ? ` · ${booking.user.phone}` : ''}
+                          {' · '}
                           {formatEventDateTime(booking.bookedAt)}
                         </p>
                       </div>

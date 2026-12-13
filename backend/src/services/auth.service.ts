@@ -36,6 +36,9 @@ export async function registerUser(input: RegisterInput) {
   const user = await User.create({
     name: input.name,
     email: input.email,
+    ...(input.phone ? { phone: input.phone } : {}),
+    ...(input.city ? { city: input.city } : {}),
+    ...(input.country ? { country: input.country } : {}),
     password: input.password,
     role: 'user',
   });

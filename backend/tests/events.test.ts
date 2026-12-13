@@ -392,6 +392,13 @@ describe('Events API (/api/events)', () => {
       expect(regexSafe.status).toBe(200);
       expect(regexSafe.body.data).toEqual([]);
 
+      // Empty optional search query parameters should be ignored rather than rejected or coerced to 0
+      const emptyQueryParams = await request(app)
+        .get('/api/events/search?name=&category=&minPrice=&maxPrice=&startDate=&endDate=')
+        .set('Authorization', `Bearer ${userToken}`);
+      expect(emptyQueryParams.status).toBe(200);
+      expect(emptyQueryParams.body.data).toHaveLength(3);
+
       // Inverted price range short-circuits cleanly to an empty result
       const invertedPrice = await request(app)
         .get('/api/events/search?minPrice=500&maxPrice=10')

@@ -51,10 +51,16 @@ function buildSearchParams(
     params.category = filters.category;
   }
   if (filters.startDate) {
-    params.startDate = new Date(filters.startDate).toISOString();
+    const startValue = filters.startDate.includes('T')
+      ? filters.startDate
+      : `${filters.startDate}T00:00:00.000`;
+    params.startDate = new Date(startValue).toISOString();
   }
   if (filters.endDate) {
-    params.endDate = new Date(`${filters.endDate}T23:59:59.999`).toISOString();
+    const endValue = filters.endDate.includes('T')
+      ? filters.endDate
+      : `${filters.endDate}T23:59:59.999`;
+    params.endDate = new Date(endValue).toISOString();
   }
   if (filters.minPrice !== undefined && filters.minPrice !== '') {
     params.minPrice = String(filters.minPrice);

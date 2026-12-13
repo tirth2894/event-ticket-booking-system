@@ -311,7 +311,7 @@ export async function getEventBookingsForAdmin(eventId: string) {
   }
 
   const bookings = await Booking.find({ event: eventId })
-    .populate('user', 'name email')
+    .populate('user', 'name email phone')
     .sort({ bookedAt: -1 });
 
   let ticketsSold = 0;

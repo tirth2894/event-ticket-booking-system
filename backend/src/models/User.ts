@@ -6,6 +6,9 @@ export type UserRole = 'user' | 'admin';
 export interface IUser extends Document {
   name: string;
   email: string;
+  phone?: string;
+  city?: string;
+  country?: string;
   password: string;
   role: UserRole;
   createdAt: Date;
@@ -30,6 +33,21 @@ const userSchema = new Schema<IUser>(
       unique: true,
       lowercase: true,
       trim: true,
+    },
+    phone: {
+      type: String,
+      trim: true,
+      maxlength: 25,
+    },
+    city: {
+      type: String,
+      trim: true,
+      maxlength: 100,
+    },
+    country: {
+      type: String,
+      trim: true,
+      maxlength: 100,
     },
     password: {
       type: String,

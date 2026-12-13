@@ -1,14 +1,16 @@
 import { FormEvent, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { SearchableSelect } from '@/components/SearchableSelect';
 import { StatusAlert } from '@/components/StatusAlert';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useAuth } from '@/context/AuthContext';
+import { ALL_COUNTRIES } from '@/lib/locations';
 
 export function AuthPage() {
-  const { login, register } = useAuth();
+  const { user, isAuthenticated, login, register } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const redirectTarget =
@@ -23,6 +25,9 @@ export function AuthPage() {
 
   const [regName, setRegName] = useState('');
   const [regEmail, setRegEmail] = useState('');
+  const [regPhone, setRegPhone] = useState('');
+  const [regCity, setRegCity] = useState('');
+  const [regCountry, setRegCountry] = useState('');
   const [regPassword, setRegPassword] = useState('');
   const [regConfirmPassword, setRegConfirmPassword] = useState('');
 
@@ -66,6 +71,16 @@ export function AuthPage() {
       setError('Please enter a valid email address.');
       return;
     }
+    const trimmedPhone = regPhone.trim();
+    const phoneDigits = trimmedPhone.replace(/\D/g, '');
+    if (
+      !/^\+?[0-9][0-9\s()-]{6,19}$/.test(trimmedPhone) ||
+      phoneDigits.length < 7 ||
+      phoneDigits.length > 15
+    ) {
+      setError('Please enter a valid phone number (7 to 15 digits).');
+      return;
+    }
     if (regPassword.length < 8) {
       setError('Password must be at least 8 characters long.');
       return;
@@ -78,8 +93,11 @@ export function AuthPage() {
     setSubmitting(true);
     try {
       await register({
-        name: regName,
-        email: regEmail,
+        name: regName.trim(),
+        email: regEmail.trim(),
+        phone: trimmedPhone,
+        ...(regCity.trim() ? { city: regCity.trim() } : {}),
+        ...(regCountry.trim() ? { country: regCountry.trim() } : {}),
         password: regPassword,
       });
       navigate(redirectTarget, { replace: true });
@@ -89,6 +107,15 @@ export function AuthPage() {
       setSubmitting(false);
     }
   };
+
+  if (isAuthenticated && user) {
+    return (
+      <Navigate
+        to={user.role === 'admin' ? '/admin' : '/'}
+        replace
+      />
+    );
+  }
 
   return (
     <div className="mx-auto flex min-h-[calc(100vh-3.5rem)] max-w-6xl items-center px-4 py-12 sm:px-6 lg:px-8">
@@ -252,6 +279,47 @@ export function AuthPage() {
                     onChange={(e) => setRegEmail(e.target.value)}
                     required
                   />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="reg-phone">Phone number</Label>
+                  <Input
+                    id="reg-phone"
+                    type="tel"
+                    placeholder="+91 98765 43210"
+                    autoComplete="tel"
+                    className="h-10 rounded-md"
+                    value={regPhone}
+                    onChange={(e) => setRegPhone(e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="space-y-1.5">
+                    <Label htmlFor="reg-city">City</Label>
+                    <Input
+                      id="reg-city"
+                      type="text"
+                      placeholder="Mumbai"
+                      autoComplete="address-level2"
+                      className="h-10 rounded-md"
+                      value={regCity}
+                      onChange={(e) => setRegCity(e.target.value)}
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="reg-country">Country</Label>
+                    <SearchableSelect
+                      id="reg-country"
+                      value={regCountry}
+                      onChange={setRegCountry}
+                      options={ALL_COUNTRIES}
+                      placeholder="Select country"
+                      searchPlaceholder="Search country..."
+                      triggerClassName="h-10 rounded-md"
+                      allowCustom
+                      clearable
+                    />
+                  </div>
                 </div>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div className="space-y-1.5">
