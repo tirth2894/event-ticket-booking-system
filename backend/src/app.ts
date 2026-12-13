@@ -1,6 +1,7 @@
 import cors from 'cors';
 import express, { Express, Request, Response } from 'express';
 import helmet from 'helmet';
+import mongoose from 'mongoose';
 import { env } from './config/env';
 import { AppError, errorHandler } from './middlewares/errorHandler';
 import { createRateLimiter } from './middlewares/rateLimiter.middleware';
@@ -15,11 +16,12 @@ import { eventRoutes } from './routes/event.routes';
 export function createApp(): Express {
   const app = express();
 
+  app.set('trust proxy', 1);
   app.disable('x-powered-by');
   app.use(helmet());
   app.use(
     cors({
-      origin: env.clientUrl,
+      origin: env.corsOrigins,
       credentials: true,
     }),
   );
@@ -38,6 +40,14 @@ export function createApp(): Express {
     res.status(200).json({
       success: true,
       message: 'Event Ticket Booking API is running',
+    });
+  });
+
+  app.get('/api/health/ready', (_req: Request, res: Response) => {
+    const isDbReady = mongoose.connection.readyState === 1;
+    res.status(isDbReady ? 200 : 503).json({
+      success: isDbReady,
+      message: isDbReady ? 'API and database are ready' : 'Database is not ready',
     });
   });
 

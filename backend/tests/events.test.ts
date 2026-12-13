@@ -391,6 +391,21 @@ describe('Events API (/api/events)', () => {
         .set('Authorization', `Bearer ${userToken}`);
       expect(regexSafe.status).toBe(200);
       expect(regexSafe.body.data).toEqual([]);
+
+      // Inverted price range short-circuits cleanly to an empty result
+      const invertedPrice = await request(app)
+        .get('/api/events/search?minPrice=500&maxPrice=10')
+        .set('Authorization', `Bearer ${userToken}`);
+      expect(invertedPrice.status).toBe(200);
+      expect(invertedPrice.body.data).toEqual([]);
+
+      // Readiness probe returns 200 when MongoDB connection is active
+      const readyRes = await request(app).get('/api/health/ready');
+      expect(readyRes.status).toBe(200);
+      expect(readyRes.body).toEqual({
+        success: true,
+        message: 'API and database are ready',
+      });
     });
   });
 

@@ -105,6 +105,24 @@ export async function getUpcomingEvents(
  * Searches upcoming events using safe escaped regex and range filters.
  */
 export async function searchEvents(query: SearchEventsQuery) {
+  const hasInvertedPrice =
+    query.minPrice !== undefined &&
+    query.maxPrice !== undefined &&
+    query.minPrice > query.maxPrice;
+  const hasInvertedDates =
+    Boolean(query.startDate && query.endDate) &&
+    new Date(query.startDate as string) > new Date(query.endDate as string);
+
+  if (hasInvertedPrice || hasInvertedDates) {
+    if (query.page !== undefined || query.limit !== undefined) {
+      return {
+        items: [],
+        pagination: buildPaginationMeta(query.page ?? 1, query.limit ?? 10, 0),
+      };
+    }
+    return { items: [] };
+  }
+
   const filter: FilterQuery<IEvent> = {};
 
   if (query.name) {

@@ -88,7 +88,7 @@ export function AddSeatsDialog({
             />
           )}
 
-          <div className="rounded-xl border bg-muted/40 p-3 text-sm">
+          <div className="rounded-md border border-border bg-muted/40 p-3 text-sm">
             <div className="flex justify-between">
               <span className="text-muted-foreground">Current seats</span>
               <span className="font-medium">{event.seatsAvailable}</span>
@@ -124,7 +124,7 @@ export function AddSeatsDialog({
             <Button
               type="submit"
               disabled={submitting}
-              className="bg-[#0E5A53] text-white hover:bg-[#0A4640]"
+              className="bg-[#0E4D46] text-white hover:bg-[#0A3B35]"
             >
               {submitting ? 'Adding...' : 'Add Seats'}
             </Button>

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { BookTicketsDialog } from '@/components/BookTicketsDialog';
@@ -54,16 +54,19 @@ export function EventsPage() {
     variant: 'success' | 'error';
     message: string;
   } | null>(null);
+  const requestSeqRef = useRef(0);
 
   const loadEvents = useCallback(
     async (activeFilters: EventSearchFilters, targetPage: number) => {
       if (!isAuthenticated) {
+        requestSeqRef.current += 1;
         setEvents([]);
         setPagination(DEFAULT_PAGINATION);
         setLoading(false);
         return;
       }
 
+      const requestId = ++requestSeqRef.current;
       setLoading(true);
       try {
         const hasQuery = Boolean(
@@ -91,16 +94,20 @@ export function EventsPage() {
               limit: EVENTS_PER_PAGE,
             });
 
+        if (requestId !== requestSeqRef.current) return;
         setEvents(result.items);
         setPagination(result.pagination);
       } catch (err) {
+        if (requestId !== requestSeqRef.current) return;
         setFeedback({
           variant: 'error',
           message:
             err instanceof Error ? err.message : 'Failed to load events.',
         });
       } finally {
-        setLoading(false);
+        if (requestId === requestSeqRef.current) {
+          setLoading(false);
+        }
       }
     },
     [isAuthenticated],

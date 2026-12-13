@@ -323,7 +323,7 @@ export function EventFormDialog({
             <Button
               type="submit"
               disabled={submitting}
-              className="bg-[#0E5A53] text-white hover:bg-[#0A4640]"
+              className="bg-[#0E4D46] text-white hover:bg-[#0A3B35]"
             >
               {submitting
                 ? 'Saving...'

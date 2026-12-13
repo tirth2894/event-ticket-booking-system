@@ -69,4 +69,7 @@ const bookingSchema = new Schema<IBooking>(
   },
 );
 
+bookingSchema.index({ user: 1, status: 1, bookedAt: -1 });
+bookingSchema.index({ event: 1, status: 1 });
+
 export const Booking = mongoose.model<IBooking>('Booking', bookingSchema);

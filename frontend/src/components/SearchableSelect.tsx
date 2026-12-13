@@ -124,7 +124,7 @@ export function SearchableSelect({
             setActiveIndex(0);
           }}
           className={cn(
-            'flex h-8 w-full items-center justify-between gap-2 rounded-lg border border-input bg-transparent px-2.5 text-left text-sm transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50',
+            'flex h-8 w-full items-center justify-between gap-2 rounded-md border border-input bg-transparent px-2.5 text-left text-sm transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50',
             clearable && value ? 'pr-12' : 'pr-8',
             triggerClassName,
           )}
@@ -161,10 +161,10 @@ export function SearchableSelect({
       {open && (
         <div
           role="listbox"
-          className="absolute top-full right-0 left-0 z-50 mt-1 overflow-hidden rounded-xl border border-[#E2DBD0] bg-white shadow-lg ring-1 ring-black/5"
+          className="absolute top-full right-0 left-0 z-50 mt-1 overflow-hidden rounded-md border border-[#E2DDD4] bg-white shadow-lg ring-1 ring-black/5"
         >
-          <div className="flex items-center gap-2 border-b border-[#F0EAE0] bg-[#FAF8F5] px-2.5 py-2">
-            <Search className="h-3.5 w-3.5 shrink-0 text-[#0E5A53]" />
+          <div className="flex items-center gap-2 border-b border-[#E2DDD4] bg-[#FAF8F4] px-2.5 py-2">
+            <Search className="h-3.5 w-3.5 shrink-0 text-[#0E4D46]" />
             <input
               ref={searchInputRef}
               type="text"
@@ -175,7 +175,7 @@ export function SearchableSelect({
               }}
               onKeyDown={handleKeyDown}
               placeholder={searchPlaceholder}
-              className="w-full bg-transparent text-sm text-[#122625] outline-none placeholder:text-[#7D8A89]"
+              className="w-full bg-transparent text-sm text-[#141F1E] outline-none placeholder:text-[#5F6C6A]"
             />
             {query && (
               <button
@@ -185,7 +185,7 @@ export function SearchableSelect({
                   setActiveIndex(0);
                   searchInputRef.current?.focus();
                 }}
-                className="rounded p-0.5 text-[#7D8A89] hover:text-[#122625]"
+                className="rounded p-0.5 text-[#5F6C6A] hover:text-[#141F1E]"
                 aria-label="Clear search"
               >
                 <X className="h-3 w-3" />
@@ -214,16 +214,16 @@ export function SearchableSelect({
                       onMouseEnter={() => setActiveIndex(idx)}
                       onClick={() => selectOption(option)}
                       className={cn(
-                        'flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-sm transition-colors',
+                        'flex w-full items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-left text-sm transition-colors',
                         isActive
-                          ? 'bg-[#EBF4F2] text-[#0E4D47]'
-                          : 'text-[#122625] hover:bg-[#FAF8F5]',
-                        isSelected && 'font-semibold text-[#0E5A53]',
+                          ? 'bg-[#EBF3F1] text-[#0E4D46]'
+                          : 'text-[#141F1E] hover:bg-[#FAF8F4]',
+                        isSelected && 'font-semibold text-[#0E4D46]',
                       )}
                     >
                       <span className="truncate">{option}</span>
                       {isSelected && (
-                        <Check className="h-3.5 w-3.5 shrink-0 text-[#0E5A53]" />
+                        <Check className="h-3.5 w-3.5 shrink-0 text-[#0E4D46]" />
                       )}
                     </button>
                   );
@@ -237,10 +237,10 @@ export function SearchableSelect({
                     onMouseEnter={() => setActiveIndex(filteredOptions.length)}
                     onClick={() => selectOption(query.trim())}
                     className={cn(
-                      'mt-0.5 flex w-full items-center justify-between gap-2 rounded-lg border-t border-[#F0EAE0] px-2.5 py-1.5 text-left text-sm',
+                      'mt-0.5 flex w-full items-center justify-between gap-2 rounded-md border-t border-[#E2DDD4] px-2.5 py-1.5 text-left text-sm',
                       activeIndex === filteredOptions.length
-                        ? 'bg-[#EBF4F2] text-[#0E4D47]'
-                        : 'text-[#0E5A53] hover:bg-[#FAF8F5]',
+                        ? 'bg-[#EBF3F1] text-[#0E4D46]'
+                        : 'text-[#0E4D46] hover:bg-[#FAF8F4]',
                     )}
                   >
                     <span className="truncate">

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { BarChart3, Pencil, Plus, PlusCircle, Trash2 } from 'lucide-react';
 import { AddSeatsDialog } from '@/components/AddSeatsDialog';
 import { EventFormDialog } from '@/components/EventFormDialog';
@@ -78,7 +78,10 @@ export function AdminPage() {
     message: string;
   } | null>(null);
 
+  const requestSeqRef = useRef(0);
+
   const loadData = useCallback(async (targetPage: number) => {
+    const requestId = ++requestSeqRef.current;
     setLoading(true);
     try {
       const [eventsResult, statsResult] = await Promise.all([
@@ -89,16 +92,20 @@ export function AdminPage() {
         }),
         bookingService.getAdminStats(),
       ]);
+      if (requestId !== requestSeqRef.current) return;
       setEvents(eventsResult.items);
       setPagination(eventsResult.pagination);
       setStats(statsResult);
     } catch (err) {
+      if (requestId !== requestSeqRef.current) return;
       setFeedback({
         variant: 'error',
         message: err instanceof Error ? err.message : 'Failed to load events.',
       });
     } finally {
-      setLoading(false);
+      if (requestId === requestSeqRef.current) {
+        setLoading(false);
+      }
     }
   }, []);
 

@@ -10,6 +10,7 @@ interface RateLimitEntry {
 export interface RateLimiterOptions {
   windowMs: number;
   maxRequests: number;
+  maxEntries?: number;
   message?: string;
   skipInTest?: boolean;
 }
@@ -20,6 +21,7 @@ export interface RateLimiterOptions {
 export function createRateLimiter({
   windowMs,
   maxRequests,
+  maxEntries = 10_000,
   message = 'Too many requests, please try again later',
   skipInTest = true,
 }: RateLimiterOptions) {
@@ -47,6 +49,13 @@ export function createRateLimiter({
     const existing = store.get(key);
 
     if (!existing || existing.resetAt <= now) {
+      if (!existing && store.size >= maxEntries) {
+        // Evict the oldest inserted key to prevent unbounded memory growth under IP floods
+        const oldestKey = store.keys().next().value;
+        if (oldestKey !== undefined) {
+          store.delete(oldestKey);
+        }
+      }
       store.set(key, { count: 1, resetAt: now + windowMs });
       res.setHeader('RateLimit-Limit', String(maxRequests));
       res.setHeader('RateLimit-Remaining', String(Math.max(0, maxRequests - 1)));

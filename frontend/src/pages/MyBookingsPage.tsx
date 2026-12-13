@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, QrCode } from 'lucide-react';
 import { PaginationControls } from '@/components/PaginationControls';
@@ -65,10 +65,12 @@ export function MyBookingsPage() {
     variant: 'success' | 'error';
     message: string;
   } | null>(null);
+  const requestSeqRef = useRef(0);
 
   const loadBookings = useCallback(
     async (targetPage: number, activeStatus: 'all' | BookingStatus) => {
       if (!user) return;
+      const requestId = ++requestSeqRef.current;
       setLoading(true);
       try {
         const result = await bookingService.getMyBookingsPaginated(
@@ -76,17 +78,21 @@ export function MyBookingsPage() {
           BOOKINGS_PER_PAGE,
           activeStatus === 'all' ? undefined : activeStatus,
         );
+        if (requestId !== requestSeqRef.current) return;
         setBookings(result.items);
         setPagination(result.pagination);
         setSummary(result.summary);
       } catch (err) {
+        if (requestId !== requestSeqRef.current) return;
         setFeedback({
           variant: 'error',
           message:
             err instanceof Error ? err.message : 'Failed to load bookings.',
         });
       } finally {
-        setLoading(false);
+        if (requestId === requestSeqRef.current) {
+          setLoading(false);
+        }
       }
     },
     [user],

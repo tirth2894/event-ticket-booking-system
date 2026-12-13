@@ -102,6 +102,10 @@ export function errorHandler(
 ): void {
   const { statusCode, message } = resolveErrorDetails(err);
 
+  if (statusCode >= 500 && process.env.NODE_ENV !== 'test') {
+    console.error('Unhandled server error:', err);
+  }
+
   res.status(statusCode).json({
     success: false,
     message,
